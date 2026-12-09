@@ -1222,6 +1222,11 @@ button.rail-quick-link {
   position: fixed;
   z-index: 40;
   transform: translate(-50%, -100%);
+  /* Its own width, not the room left of `left`. A fixed box near the right
+     edge otherwise shrinks to fit what remains of the viewport and breaks
+     "Still to come" over three lines before the clamp ever runs. */
+  width: max-content;
+  max-width: calc(100vw - 16px);
   display: grid;
   gap: 1px;
   padding: 7px 10px 8px;
