@@ -73,7 +73,10 @@ export function TooltipBubble({
       style={{ left: `${at.x + shift}px`, top: `${at.y - GAP}px` }}
     >
       {children}
-      <span className="tip-arrow" style={{ left: `${-shift}px` }} aria-hidden />
+      {/* Back over the anchor: the bubble moved by `shift`, the point it
+          names did not. Measured from the bubble's centre, which is where the
+          anchor sits before any nudge. */}
+      <span className="tip-arrow" style={{ left: `calc(50% - ${shift}px)` }} aria-hidden />
     </div>
   )
 }
