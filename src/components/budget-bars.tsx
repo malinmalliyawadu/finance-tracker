@@ -3,6 +3,7 @@ import Link from 'next/link'
 import type { BudgetLine } from '../lib/queries.ts'
 import { usedShare, verdictFor } from '../lib/budget.ts'
 import { money, moneyWhole } from '../lib/format.ts'
+import { Tooltip } from './tooltip.tsx'
 
 /**
  * Each budgeted category as a bar against its own limit.
@@ -64,10 +65,15 @@ export function BudgetBars({
                 }}
               />
               {partial && budget > 0 && (
-                <span
+                <Tooltip
                   className="cat-avg"
                   style={{ left: `${paceLeft}%` }}
-                  title={`${moneyWhole(line.expectedByNow)} by today`}
+                  label={
+                    <>
+                      <span className="tip-date">Expected by today</span>
+                      <span className="tip-value num">{moneyWhole(line.expectedByNow)}</span>
+                    </>
+                  }
                 />
               )}
             </span>

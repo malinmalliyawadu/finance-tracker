@@ -1,5 +1,6 @@
 import type { Sieve as SieveData, SieveBand } from '../lib/queries.ts'
 import { money, moneyWhole } from '../lib/format.ts'
+import { Tooltip } from './tooltip.tsx'
 
 /**
  * The sieve: everything that left the account, with each band that is not
@@ -73,11 +74,18 @@ export function Sieve({
 
         <div className="sieve-bar" role="img" aria-label={describe(bands, total)}>
           {bands.map((band) => (
-            <div
+            <Tooltip
               key={band.key}
+              as="div"
+              focusable={false}
               className="sieve-seg"
               style={{ width: `${(band.amount / total) * 100}%`, background: fillFor(band) }}
-              title={`${band.label} — ${money(band.amount)}`}
+              label={
+                <>
+                  <span className="tip-date">{band.label}</span>
+                  <span className="tip-value num">{money(band.amount)}</span>
+                </>
+              }
             />
           ))}
         </div>

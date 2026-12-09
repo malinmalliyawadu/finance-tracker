@@ -18,11 +18,21 @@
   /* ink */
   --ink: #17211c;
   --ink-muted: #5c6a60;
-  --ink-faint: #8b978e;
+  /* Dark enough to be read, not just seen. The old #8b978e managed 2.7:1 on
+     the sunk surface - under half of what AA asks for body text - and it
+     carries the axis labels, the meta rows and every "of $X" under a figure,
+     which is a lot of the page's actual information to leave at the edge of
+     legibility. Checked against the darkest of the light surfaces, so it
+     clears 4.5:1 on all three. */
+  --ink-faint: #68716a;
 
   /* semantic, from the notes */
   --living: #2e7d5b;
   --living-soft: #d9ece2;
+  /* The green dark enough to be read ON --living-soft. The plain --living
+     manages only 4.1:1 against it, which fails AA on the one nav item that
+     is always in this state. */
+  --living-ink: #2b7455;
   --income: #2563a8;
   --income-soft: #d8e5f4;
   --capital: #6b4e9e;
@@ -56,10 +66,14 @@
 
     --ink: #e7ede8;
     --ink-muted: #9aa79f;
-    --ink-faint: #6c7a72;
+    /* Same floor from the other side: checked against --surface, the
+       lightest of the dark grounds, where contrast is tightest. */
+    --ink-faint: #76867d;
 
     --living: #4fb083;
     --living-soft: #1b3a2c;
+    /* Already 4.7:1 on the dark --living-soft, so it needs no darkening. */
+    --living-ink: #4fb083;
     --income: #5b9ede;
     --income-soft: #16293d;
     --capital: #a58ada;
@@ -266,7 +280,7 @@ select {
 
 .rail-link[aria-current='page'] {
   background: var(--living-soft);
-  color: var(--living);
+  color: var(--living-ink);
   font-weight: 600;
 }
 
@@ -793,16 +807,39 @@ button.rail-quick-link {
 
 /* The period as its days. Solid columns are days that happened; hollow ones are
    what the budget leaves for each day still to come, drawn at the same scale so
-   the comparison is made by looking rather than by dividing. */
+   the comparison is made by looking rather than by dividing.
+
+   The scale tops out at a typical high day rather than the tallest one, which
+   is the whole reason this chart is legible: one annual bill landing on the
+   first of the period used to set the ceiling and press every other day into a
+   flat smear. Days past the scale are drawn cut off and labelled. */
 .tape-days {
+  position: relative;
   display: flex;
   align-items: flex-end;
   gap: 2px;
-  height: 92px;
   border-bottom: 1px solid var(--line-strong);
 }
 
+.tape-compact .tape-days {
+  height: 92px;
+}
+
+/* Taller in its own card, and with headroom above the plot for the labels on
+   the days that run past the scale. */
+.tape-full .tape-days {
+  height: 150px;
+  margin-top: 22px;
+  gap: clamp(1px, 0.35vw, 3px);
+}
+
+.tape-days:focus-visible {
+  outline: 2px solid var(--income);
+  outline-offset: 4px;
+}
+
 .tape-day {
+  position: relative;
   flex: 1 1 0;
   min-width: 0;
   height: 100%;
@@ -821,35 +858,181 @@ button.rail-quick-link {
   background: linear-gradient(var(--line) 0 0) bottom / 100% 4px no-repeat;
 }
 
+/* No weekend band on a day that has not happened. The band is there to say
+   where the spending landed, and on an empty hatched cell it reads as a
+   stray grey block instead. */
+.tape-day.is-weekend.is-future {
+  background: none;
+}
+
 .tape-day.is-today {
   border-bottom-color: var(--ink);
 }
 
 .tape-column {
   width: 100%;
-  min-height: 2px;
+  min-height: 4px;
   border-radius: 2px 2px 0 0;
   background: var(--living);
   opacity: 0.8;
+  transition: opacity 120ms ease-out;
 }
 
 .tape-day.is-today .tape-column {
   opacity: 1;
 }
 
-.tape-allowance {
-  width: 100%;
-  min-height: 2px;
-  border: 1px dashed var(--line-strong);
-  border-bottom: 0;
+/* A day that cost nothing.
+
+   It used to draw as a two-pixel stub, indistinguishable from a day that cost
+   four dollars - so the one fact worth celebrating in the whole chart was the
+   one fact it could not show.
+
+   The mark hangs below the baseline rather than standing on it, which makes
+   the axis line mean something: money spent above it, days that spent none
+   below. A tint inside the cell was the first attempt and was worse than
+   nothing - a full-height block of colour reads as a tall column, which is the
+   exact opposite of what the day did. */
+.tape-nil {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  border-radius: 50%;
+  background: var(--living);
+}
+
+/* The day's own territory, tinted from the ground up. Low and soft, so it
+   marks the column without pretending to be one. */
+.tape-day.is-no-spend::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 22px;
   border-radius: 2px 2px 0 0;
+  background: linear-gradient(to top, var(--living), transparent);
+  opacity: 0.38;
+}
+
+/* A day whose column has been cut off at the top of the scale. The notch is a
+   torn edge rather than a flat one, so the column reads as continuing past the
+   chart instead of as a day that happened to land exactly on the ceiling. */
+.tape-day.is-clipped .tape-column {
+  opacity: 0.95;
+  clip-path: polygon(0 100%, 0 6px, 25% 0, 50% 6px, 75% 0, 100% 6px, 100% 100%);
+  border-radius: 0;
+}
+
+.tape-over {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* The outermost columns would hang their label half outside the card, so
+   those two are aligned to the edge instead of centred on the column. */
+.tape-day:first-child .tape-over,
+.tape-day:nth-child(2) .tape-over {
+  left: 0;
+  transform: none;
+}
+
+.tape-day:last-child .tape-over,
+.tape-day:nth-last-child(2) .tape-over {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+/* The part of the period that has not happened yet.
+
+   Two earlier attempts were worse. A hollow column per day at whatever the
+   budget left per remaining day only worked while that figure was close to a
+   normal day's spending; with a month's budget mostly unspent it is several
+   times the tallest real column, so a row of towering dashed boxes took over
+   the chart and announced enormous spending to come - the opposite of what
+   having money left means. Filling each future cell instead drew seven blocks
+   that read as seven columns of something.
+
+   So it is one region, shaded once, starting at the day after today. The
+   allowance figure it used to carry is worth more as a sentence, and is now
+   one. */
+.tape-ahead {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--ink);
+  opacity: 0.035;
+  border-left: 1px solid var(--line);
+  pointer-events: none;
+}
+
+/* What an average day has cost, drawn across the whole period. The one
+   reference that is always inside the scale and always worth having: whether
+   a given day was a heavy one is a comparison against your own normal, not
+   against an abstract limit. */
+.tape-mean {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: 1px dashed var(--ink-faint);
+  opacity: 0.75;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.tape-mean em {
+  font-style: normal;
+}
+
+.tape-mean i {
+  position: absolute;
+  right: 0;
+  bottom: 3px;
+  padding: 0 4px;
+  background: var(--surface);
+  font-size: 11px;
+  font-style: normal;
+  letter-spacing: 0.01em;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+/* The day under the pointer, and the day the arrow keys have landed on. */
+.tape-day.is-active .tape-column,
+.tape-day.is-active .tape-nil::before {
+  opacity: 1;
+}
+
+.tape-day.is-active::after {
+  content: '';
+  position: absolute;
+  inset: -4px -1px -2px;
+  border-radius: 3px;
+  background: var(--ink);
+  opacity: 0.06;
+  pointer-events: none;
 }
 
 .tape-key {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 18px;
-  margin-top: 10px;
+  margin-top: 12px;
   font-size: 12px;
   color: var(--ink-muted);
 }
@@ -869,18 +1052,36 @@ button.rail-quick-link {
   opacity: 0.8;
 }
 
-.tape-swatch-allowance {
-  background: none;
-  border: 1px dashed var(--line-strong);
+.tape-swatch-todo {
+  background: var(--surface-sunk);
+  border: 1px solid var(--line);
+  opacity: 1;
+}
+
+.tape-swatch-nil {
+  width: 6px;
+  height: 6px;
+  margin: 0 2px;
+  border-radius: 50%;
+  background: var(--living);
+  opacity: 1;
+}
+
+.tape-swatch-over {
+  background: var(--living);
+  opacity: 0.95;
+  border-radius: 0;
+  clip-path: polygon(0 100%, 0 3px, 25% 0, 50% 3px, 75% 0, 100% 3px, 100% 100%);
 }
 
 /* The ends of the period, and where in it today falls. Without them the tape is
    a shape; with them it is a calendar. */
+/* Clear of the no-spend marks, which hang below the baseline. */
 .tape-axis {
   position: relative;
   display: flex;
   justify-content: space-between;
-  margin-top: 7px;
+  margin-top: 15px;
   font-size: 11px;
   color: var(--ink-faint);
 }
@@ -894,6 +1095,199 @@ button.rail-quick-link {
   color: var(--ink-muted);
   font-weight: 600;
   white-space: nowrap;
+}
+
+/* A date on every Monday. Thirty-one labels is a wall nobody reads, and the
+   question asked of this chart is usually which week rather than which date. */
+.tape-weeks {
+  position: relative;
+  height: 15px;
+  margin-top: 16px;
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.tape-week {
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
+  padding-left: 5px;
+  border-left: 1px solid var(--line-strong);
+  line-height: 15px;
+}
+
+/* Where the period has got to. The one label on this axis that is not a date,
+   and the first thing anyone checking in daily looks for. */
+.tape-week.is-now {
+  transform: translateX(-50%);
+  padding: 0 5px;
+  border-left: 0;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.tape-week.is-now::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  height: 9px;
+  border-left: 1px solid var(--ink);
+  opacity: 0.45;
+}
+
+/* -------------------------------------------------------------- daily -- */
+
+.daily-read {
+  margin-top: 18px;
+  padding-top: 15px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 7px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-muted);
+}
+
+/* The rule runs the full width of the card while the prose under it keeps a
+   readable measure. Constraining the container instead left a line that
+   stopped two thirds of the way across and read as a rendering fault. */
+.daily-read p {
+  max-width: 78ch;
+}
+
+/* The no-spend reading leads, because it is the one claim on this card that
+   the chart alone cannot make: a count means nothing without the usual to
+   measure it against. */
+.daily-read p:first-child {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.daily-table {
+  margin-top: 14px;
+}
+
+.daily-table > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  cursor: pointer;
+  list-style: none;
+  padding: 3px 2px;
+}
+
+.daily-table > summary::-webkit-details-marker {
+  display: none;
+}
+
+.daily-table > summary::before {
+  content: '';
+  width: 0;
+  height: 0;
+  border-left: 4px solid currentColor;
+  border-top: 3.5px solid transparent;
+  border-bottom: 3.5px solid transparent;
+  transition: transform 140ms ease-out;
+}
+
+.daily-table[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.daily-table > summary:hover {
+  color: var(--ink);
+}
+
+.daily-table .table-wrap {
+  margin-top: 10px;
+  max-height: 340px;
+  overflow-y: auto;
+}
+
+/* -------------------------------------------------------------- tooltip -- */
+
+/* The browser's own `title` tooltip, replaced. It waited a second, could not be
+   styled, never appeared on a touch screen and was skipped by most screen
+   readers - which for a figure that only exists on hover meant the figure was
+   effectively missing. Fixed rather than absolute because the hero and several
+   cards clip their overflow and would slice the top off a bubble anchored
+   inside them. */
+.tip {
+  position: fixed;
+  z-index: 40;
+  transform: translate(-50%, -100%);
+  display: grid;
+  gap: 1px;
+  padding: 7px 10px 8px;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: var(--radius);
+  box-shadow: 0 2px 6px rgb(23 33 28 / 0.18), 0 10px 24px rgb(23 33 28 / 0.16);
+  font-size: 12px;
+  line-height: 1.4;
+  pointer-events: none;
+  animation: tip-in 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-100% + 5px)) scale(0.97);
+  }
+}
+
+.tip-arrow {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 10px;
+  height: 5px;
+  margin-left: -5px;
+  background: var(--ink);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.tip-date {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: color-mix(in srgb, var(--paper) 70%, transparent);
+}
+
+.tip-value {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.tip-nil {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--living-soft);
+}
+
+.tip-note {
+  margin-top: 3px;
+  font-size: 11px;
+  color: color-mix(in srgb, var(--paper) 62%, transparent);
+  max-width: 22ch;
+}
+
+/* A tooltip that is one short phrase rather than a labelled figure. */
+.tip-plain {
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.tip-anchor:focus-visible {
+  outline: 2px solid var(--income);
+  outline-offset: 2px;
 }
 
 /* ---------------------------------------------------------------- flows -- */
@@ -2249,4 +2643,29 @@ tbody tr:hover td {
 
 .passkey-blocked {
   max-width: 62ch;
+}
+
+/* ------------------------------------------------- day by day, narrow -- */
+
+@media (max-width: 760px) {
+  /* Thirty-one columns across a phone leaves about ten pixels each, which is
+     narrower than the smallest legible price. The cut-off cap still says the
+     day ran past the scale, the tooltip gives the figure on a tap, and the
+     reading underneath names the largest - so the labels come off rather than
+     overlap each other into noise. */
+  .tape-over {
+    display: none;
+  }
+
+  .tape-full .tape-days {
+    height: 120px;
+    margin-top: 8px;
+  }
+
+  /* On a phone the words take nearly half the plot. The figure alone still
+     labels the line, and the reading directly under the chart spells it out
+     in full. */
+  .tape-mean em {
+    display: none;
+  }
 }

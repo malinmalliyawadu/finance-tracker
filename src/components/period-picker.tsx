@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import { PeriodChip } from './period-chip.tsx'
 import { PeriodScroller } from './period-scroller.tsx'
 import type { Period } from '../lib/queries.ts'
 import { monthShort, periodLabel, toDate } from '../lib/format.ts'
@@ -44,15 +45,13 @@ export function PeriodPicker({
           </Link>
         )}
         {shown.map((period, i) => (
-          <Link
+          <PeriodChip
             key={period.start}
             href={`${basePath}?period=${period.start}`}
-            className="period-chip"
-            aria-current={period.start === selected ? 'true' : undefined}
-            title={periodLabel(period.start, period.end)}
-          >
-            {chipLabel(period, i === 0)}
-          </Link>
+            label={chipLabel(period, i === 0)}
+            range={periodLabel(period.start, period.end)}
+            current={period.start === selected}
+          />
         ))}
       </PeriodScroller>
     </div>

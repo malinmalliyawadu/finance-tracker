@@ -15,3 +15,9 @@ next-env.d.ts
 # Supabase CLI local state
 supabase/.branches
 supabase/.temp
+
+# Impeccable design tooling. The shared config is committed; the per-developer
+# hook consent and the screenshots it takes are not.
+.impeccable/config.local.json
+.impeccable/hook.cache.json
+.impeccable/shots/

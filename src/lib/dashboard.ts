@@ -388,15 +388,90 @@ export function pressureFor(budget: Budget, partial: boolean, limit = 5): Pressu
 // The period, day by day
 // ---------------------------------------------------------------------------
 
+export type TapeDay = Day & {
+  /** How tall the column is drawn, as a share of the scale. Never above 1. */
+  share: number
+  /** The day cost more than the scale holds, so its column is drawn cut off. */
+  isClipped: boolean
+  /** The day has happened and nothing was spent on it. */
+  isNoSpend: boolean
+}
+
+/**
+ * What the no-spend days amount to.
+ *
+ * Counting them is the easy half. The half that makes the count mean something
+ * is the usual: nine is a good period or a poor one depending entirely on
+ * whether four is normal or fourteen is.
+ */
+export type NoSpend = {
+  /** Days so far that cost nothing. */
+  count: number
+  /** The longest unbroken run of them. */
+  bestRun: number
+  /** The last day of that run, for naming when it happened. */
+  bestRunEnd: string | null
+  /** A run still unbroken at the last day with data, which may be zero. */
+  currentRun: number
+  /** What a closed period usually manages, or null with none to go on. */
+  usual: number | null
+}
+
 export type DayTape = {
-  days: Day[]
-  /** The tallest day, which every column is drawn against. */
+  days: TapeDay[]
+  /**
+   * The top of the scale - a typical high day, not the tallest one.
+   *
+   * Scaling to the peak is what makes a month of ordinary days unreadable: one
+   * annual bill on the first sets the ceiling and flattens the other thirty
+   * into a smear along the floor. The scale serves the days the reader is
+   * actually trying to judge, and the days above it are drawn cut off and
+   * labelled with what they really cost, so nothing is hidden by the choice.
+   */
+  ceiling: number
+  /** The tallest day there actually was, whatever the scale tops out at. */
   peak: number
-  /** What a day has cost on average so far, and the line drawn across the tape. */
+  /** The date of that day, for naming it. */
+  peakDate: string | null
+  /** How many days are drawn cut off. */
+  clipped: number
+  /** The middle day of the period - the one the scale is chosen to make legible. */
+  typical: number
+  /** What a day has cost on average so far. */
   perDay: number
   /** What is left to spend per remaining day, or null without a budget to divide. */
   allowancePerDay: number | null
   daysLeft: number
+  noSpend: NoSpend
+}
+
+/** Linear-interpolated quantile over an ascending list. */
+function quantile(ascending: number[], q: number): number {
+  if (ascending.length === 0) return 0
+  const position = (ascending.length - 1) * q
+  const lower = Math.floor(position)
+  const upper = Math.ceil(position)
+  if (lower === upper) return ascending[lower]!
+  return ascending[lower]! + (ascending[upper]! - ascending[lower]!) * (position - lower)
+}
+
+/**
+ * Where to top out the scale so the ordinary days are readable.
+ *
+ * The ninetieth percentile: high enough that a genuinely big shopping day
+ * still stands up inside the chart, low enough that a single rates bill or
+ * body-corporate catch-up does not press everything else flat. Floored at a
+ * little over the daily average so a quiet period does not draw its small days
+ * as maxed-out ones, and never set above the real peak, which would leave dead
+ * headroom at the top of every chart that has no outlier in it.
+ */
+function scaleCeiling(spent: number[], perDay: number): number {
+  if (spent.length === 0) return 1
+  const ascending = [...spent].sort((a, b) => a - b)
+  const peak = ascending[ascending.length - 1]!
+  if (peak <= 0) return 1
+  const typicalHigh = quantile(ascending, 0.9)
+  return Math.min(Math.max(typicalHigh, perDay * 1.4, 1), peak)
 }
 
 /**
@@ -407,19 +482,129 @@ export type DayTape = {
  * mean nothing alike. The days are also the only part of this page that shows
  * yesterday, which is the thing someone checking daily actually came for.
  */
-export function tapeFor(reading: Reading, days: Day[]): DayTape {
+export function tapeFor(
+  reading: Reading,
+  days: Day[],
+  noSpendUsual: number | null = null,
+): DayTape {
   const { budget, elapsedDays, totalDays, sieve } = reading
   const daysLeft = Math.max(totalDays - elapsedDays, 0)
   const remaining = budget.total - budget.spent
+  const perDay = elapsedDays > 0 ? sieve.living / elapsedDays : 0
+
+  const happened = days.filter((day) => !day.isFuture)
+  const spent = happened.map((day) => day.spent)
+  const ceiling = scaleCeiling(spent, perDay)
+
+  const ascending = [...spent].sort((a, b) => a - b)
+  const peakDay = happened.reduce(
+    (worst, day) => (worst === null || day.spent > worst.spent ? day : worst),
+    null as Day | null,
+  )
+
+  // Runs are counted over the days that have happened, in order. A future day
+  // is not a no-spend day, and letting one end a run would report every
+  // part-finished period as having just broken its streak.
+  let bestRun = 0
+  let bestRunEnd: string | null = null
+  let run = 0
+  for (const day of happened) {
+    if (day.spent === 0) {
+      run += 1
+      if (run > bestRun) {
+        bestRun = run
+        bestRunEnd = day.date
+      }
+    } else {
+      run = 0
+    }
+  }
+
+  // A day a few dollars past the ceiling is drawn full height and left alone.
+  // Only a day that genuinely runs off the chart earns the cut-off cap and the
+  // label that goes with it - otherwise a $338 day against a $330 scale gets
+  // the same "this is an outlier" treatment as a $1,915 one, which tells the
+  // reader the opposite of the truth.
+  const clipFrom = ceiling * 1.1
+
+  const tapeDays: TapeDay[] = days.map((day) => ({
+    ...day,
+    share: day.isFuture || ceiling <= 0 ? 0 : Math.min(day.spent / ceiling, 1),
+    isClipped: !day.isFuture && day.spent > clipFrom,
+    isNoSpend: !day.isFuture && day.spent === 0,
+  }))
 
   return {
-    days,
-    peak: days.reduce((max, day) => Math.max(max, day.spent), 0),
-    perDay: elapsedDays > 0 ? sieve.living / elapsedDays : 0,
-    allowancePerDay:
-      budget.exists && daysLeft > 0 && remaining > 0 ? remaining / daysLeft : null,
+    days: tapeDays,
+    ceiling,
+    peak: peakDay?.spent ?? 0,
+    peakDate: peakDay && peakDay.spent > 0 ? peakDay.date : null,
+    clipped: tapeDays.filter((day) => day.isClipped).length,
+    typical: quantile(ascending, 0.5),
+    perDay,
+    allowancePerDay: budget.exists && daysLeft > 0 && remaining > 0 ? remaining / daysLeft : null,
     daysLeft,
+    noSpend: {
+      count: happened.filter((day) => day.spent === 0).length,
+      bestRun,
+      bestRunEnd,
+      currentRun: run,
+      usual: noSpendUsual,
+    },
   }
+}
+
+/**
+ * The chart read out in words, for the people who want the claim rather than
+ * the shape - and for anyone who cannot see the chart at all.
+ *
+ * Two sentences at most, and each one only when it has something to say. A
+ * period with no no-spend days and no outliers gets a single line about what
+ * a typical day cost, which is the honest amount of commentary that period
+ * deserves.
+ */
+export function dayNotesFor(tape: DayTape, partial: boolean): string[] {
+  const notes: string[] = []
+  const { noSpend, typical, ceiling, clipped, peak, peakDate } = tape
+  const soFar = partial ? ' so far' : ''
+
+  if (noSpend.count > 0) {
+    const usual =
+      noSpend.usual === null
+        ? `${plural(noSpend.count, 'day')} cost nothing${soFar}.`
+        : `${plural(noSpend.count, 'day')} cost nothing${soFar}, against ${Math.round(
+            noSpend.usual,
+          )} in an average period.`
+    const run =
+      noSpend.bestRun > 1 && noSpend.bestRunEnd
+        ? ` The longest run was ${noSpend.bestRun} in a row, ending ${shortDate(noSpend.bestRunEnd)}.`
+        : ''
+    notes.push(usual + run)
+  } else {
+    notes.push(
+      noSpend.usual !== null && noSpend.usual >= 1
+        ? `Not one day cost nothing${soFar}, where an average period manages ${Math.round(noSpend.usual)}.`
+        : `Not one day cost nothing${soFar}.`,
+    )
+  }
+
+  if (tape.allowancePerDay !== null) {
+    notes.push(
+      `The budget leaves ${moneyWhole(tape.allowancePerDay)} a day for the ${plural(tape.daysLeft, 'day')} still to come.`,
+    )
+  }
+
+  const typicalLine = `A typical day is ${moneyWhole(typical)}.`
+  if (clipped > 0 && peakDate) {
+    notes.push(
+      `${typicalLine} The scale stops at ${moneyWhole(ceiling)} so the ordinary days stay readable, ` +
+        `which leaves ${plural(clipped, 'day')} drawn cut off - the largest ${shortDate(peakDate)} at ${moneyWhole(peak)}.`,
+    )
+  } else {
+    notes.push(typicalLine)
+  }
+
+  return notes
 }
 
 // ---------------------------------------------------------------------------

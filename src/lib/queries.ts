@@ -1035,3 +1035,47 @@ export async function getHealth(): Promise<Health> {
     })),
   }
 }
+
+/**
+ * How many days cost nothing, period by period, for every closed period.
+ *
+ * A no-spend count on its own is a number without a verdict: nine is good or
+ * bad entirely depending on whether the usual is four or fourteen. This is the
+ * benchmark that turns it into a claim. Closed periods only, and whole-period
+ * counts - a part-finished period has had fewer chances to record a no-spend
+ * day, and averaging it in understates what a full period usually manages.
+ */
+export async function getNoSpendHistory(): Promise<{ periodStart: string; days: number }[]> {
+  const rows = await db<{ period_start: Date; days: number }[]>`
+    with periods as (
+      select distinct period_start
+      from transactions
+      where period_start is not null
+        and statement_period_end(period_start) <= app_today()
+    ),
+    days as (
+      select
+        p.period_start,
+        d.date::date                                                as date,
+        coalesce(sum(-t.amount) filter (where t.counts_as_spend), 0) as spent
+      from periods p
+      cross join lateral generate_series(
+        p.period_start,
+        statement_period_end(p.period_start),
+        interval '1 day'
+      ) as d(date)
+      left join transactions t
+        on t.date = d.date::date and t.period_start = p.period_start
+      group by p.period_start, d.date
+    )
+    select period_start, count(*) filter (where spent = 0)::int as days
+    from days
+    group by period_start
+    order by period_start
+  `
+
+  return rows.map((row) => ({
+    periodStart: row.period_start.toISOString().slice(0, 10),
+    days: Number(row.days),
+  }))
+}

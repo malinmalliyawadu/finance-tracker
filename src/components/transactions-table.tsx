@@ -6,6 +6,7 @@ import { useOptimistic, useTransition } from 'react'
 import { deleteTransaction, recategorise } from '../app/actions.ts'
 import type { TransactionRow } from '../lib/queries.ts'
 import { fullDate, money, shortDate, toDate } from '../lib/format.ts'
+import { Tooltip } from './tooltip.tsx'
 
 type Category = { id: string; name: string; kind: 'expense' | 'income'; isConsumption: boolean }
 
@@ -204,11 +205,11 @@ function Row({
         {/* A tombstone rather than a delete, so this is reversible from the
             Deleted list - but the row does vanish from every total at once,
             which is worth a question first. */}
+        <Tooltip as="span" focusable={false} label={<span className="tip-plain">Delete</span>}>
         <button
           type="button"
           className="row-delete"
           aria-label={`Delete ${name}`}
-          title="Delete this transaction"
           disabled={pending}
           onClick={() => {
             if (!window.confirm(`Delete "${name}" (${money(row.amount)})?\n\nIt leaves every total straight away. You can put it back from the Deleted list.`)) {
@@ -222,6 +223,7 @@ function Row({
         >
           ×
         </button>
+        </Tooltip>
       </td>
     </tr>
   )

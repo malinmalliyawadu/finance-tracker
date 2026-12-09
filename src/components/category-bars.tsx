@@ -3,6 +3,7 @@ import Link from 'next/link'
 import type { CategoryTotal } from '../lib/queries.ts'
 import { verdictFor, type BudgetTone } from '../lib/budget.ts'
 import { money, moneyWhole } from '../lib/format.ts'
+import { Tooltip } from './tooltip.tsx'
 
 /** What a budgeted category is measured against, keyed by category id. */
 export type CategoryLimit = {
@@ -108,22 +109,33 @@ export function CategoryBars({
                 }}
               />
               {limit ? (
-                <span
+                <Tooltip
                   className="cat-limit"
                   style={{ left: `${Math.min(99.5, (limit.budget / widest) * 100)}%` }}
-                  title={
-                    partial
-                      ? `Budget ${moneyWhole(limit.budget)}, ${moneyWhole(limit.expectedByNow)} of it expected by today`
-                      : `Budget ${moneyWhole(limit.budget)}`
+                  label={
+                    <>
+                      <span className="tip-date">Budget</span>
+                      <span className="tip-value num">{moneyWhole(limit.budget)}</span>
+                      {partial && (
+                        <span className="tip-note">
+                          {moneyWhole(limit.expectedByNow)} of it expected by today
+                        </span>
+                      )}
+                    </>
                   }
                 />
               ) : (
                 showAverage &&
                 total.averagePerPeriod > 0 && (
-                  <span
+                  <Tooltip
                     className="cat-avg"
                     style={{ left: `${Math.min(99.5, (total.averagePerPeriod / widest) * 100)}%` }}
-                    title={`Average per period ${money(total.averagePerPeriod)}`}
+                    label={
+                      <>
+                        <span className="tip-date">Average per period</span>
+                        <span className="tip-value num">{money(total.averagePerPeriod)}</span>
+                      </>
+                    }
                   />
                 )
               )}

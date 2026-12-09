@@ -28,6 +28,22 @@ export function moneyWhole(value: number | string): string {
   return NZD_WHOLE.format(Number(value))
 }
 
+/**
+ * Shortened figure, for labels with no room for the real one.
+ *
+ * Only for annotations sitting directly on a chart, where the exact number is
+ * a tooltip away and the label's job is to establish an order of magnitude
+ * that the column itself cannot show because it has been cut off.
+ */
+export function moneyCompact(value: number): string {
+  const magnitude = Math.abs(value)
+  if (magnitude >= 1000) {
+    const thousands = value / 1000
+    return `$${thousands.toFixed(magnitude >= 10_000 ? 0 : 1).replace(/\.0$/, '')}k`
+  }
+  return NZD_WHOLE.format(value)
+}
+
 export function percent(value: number, digits = 0): string {
   return `${value >= 0 ? '+' : ''}${(value * 100).toFixed(digits)}%`
 }

@@ -18,6 +18,7 @@ import {
   forecastFor,
   headlineFor,
   insightsFor,
+  dayNotesFor,
   pressureFor,
   tapeFor,
   type Reading,
@@ -337,6 +338,20 @@ describe('the budgets under pressure', () => {
   })
 })
 
+/**
+ * A period's days from a list of what each cost, with the last `future` of
+ * them marked as not yet arrived.
+ */
+function run(spends: number[], future = 0): Day[] {
+  return spends.map((spent, index) => ({
+    date: `2026-08-${String(index + 1).padStart(2, '0')}`,
+    day: index + 1,
+    spent,
+    isWeekend: false,
+    isFuture: index >= spends.length - future,
+  }))
+}
+
 describe('the period, day by day', () => {
   const days = (spends: number[]): Day[] =>
     spends.map((spent, index) => ({
@@ -367,6 +382,139 @@ describe('the period, day by day', () => {
 
   test('without a budget there is nothing to divide', () => {
     assert.equal(tapeFor(reading(), days([100])).allowancePerDay, null)
+  })
+})
+
+describe('the scale the days are drawn against', () => {
+  /** A month of ordinary days with one enormous bill dropped on the first. */
+  const withSpike = (spike: number): Day[] =>
+    run([spike, ...Array.from({ length: 29 }, (_, i) => 80 + (i % 7) * 30)])
+
+  test('one huge day on the first does not set the ceiling for the other thirty', () => {
+    const tape = tapeFor(reading(), withSpike(3200))
+
+    assert.equal(tape.peak, 3200, 'the real peak is still reported')
+    assert.ok(tape.ceiling < 400, `the scale ignores the spike, got ${tape.ceiling}`)
+    assert.ok(
+      tape.days[5]!.share > 0.3,
+      `an ordinary day draws at a readable height, got ${tape.days[5]!.share}`,
+    )
+  })
+
+  test('the spike is drawn cut off rather than dropped', () => {
+    const tape = tapeFor(reading(), withSpike(3200))
+
+    assert.equal(tape.days[0]!.isClipped, true)
+    assert.equal(tape.days[0]!.share, 1, 'it still fills the chart')
+    assert.equal(tape.clipped, 1)
+    assert.equal(tape.peakDate, tape.days[0]!.date)
+  })
+
+  test('a day barely over the ceiling is not dressed up as an outlier', () => {
+    // The cut-off cap is a claim that the day ran off the chart. A day a few
+    // dollars past the scale has not, and giving it the same treatment as the
+    // spike tells the reader the opposite of the truth.
+    for (const tape of [withSpike(3200), withSpike(900), run([10, 400, 120, 95, 140])].map((d) =>
+      tapeFor(reading(), d),
+    )) {
+      for (const day of tape.days.filter((d) => d.isClipped)) {
+        assert.ok(
+          day.spent > tape.ceiling * 1.1,
+          `${day.date} cut off at ${day.spent} against a ${tape.ceiling} scale`,
+        )
+      }
+    }
+  })
+
+  test('with no outlier at all the scale is the tallest day, not more', () => {
+    const tape = tapeFor(reading(), run([100, 100, 100, 100]))
+
+    assert.equal(tape.ceiling, 100, 'no dead headroom above a flat period')
+    assert.equal(tape.clipped, 0)
+  })
+
+  test('an empty period does not divide by zero', () => {
+    const tape = tapeFor(reading(), run([0, 0, 0]))
+
+    assert.equal(tape.ceiling, 1)
+    assert.equal(tape.clipped, 0)
+    assert.deepEqual(
+      tape.days.map((d) => d.share),
+      [0, 0, 0],
+    )
+  })
+})
+
+describe('the days that cost nothing', () => {
+  test('they are counted, and a day still to come is not one of them', () => {
+    const tape = tapeFor(reading(), run([50, 0, 0, 40], 2))
+
+    assert.equal(tape.noSpend.count, 1, 'only the one zero day that has happened')
+    assert.equal(tape.days[2]!.isNoSpend, false, 'the future day is not a no-spend day')
+    assert.equal(tape.days[1]!.isNoSpend, true)
+  })
+
+  test('the longest run is found, and named by the day it ended', () => {
+    const tape = tapeFor(reading(), run([0, 0, 30, 0, 0, 0, 20]))
+
+    assert.equal(tape.noSpend.count, 5)
+    assert.equal(tape.noSpend.bestRun, 3)
+    assert.equal(tape.noSpend.bestRunEnd, '2026-08-06')
+    assert.equal(tape.noSpend.currentRun, 0, 'the last day broke it')
+  })
+
+  test('a run still going is reported as still going', () => {
+    const tape = tapeFor(reading(), run([30, 0, 0]))
+
+    assert.equal(tape.noSpend.currentRun, 2)
+  })
+
+  test('the usual is carried through so the count can be judged', () => {
+    assert.equal(tapeFor(reading(), run([0, 10]), 4).noSpend.usual, 4)
+    assert.equal(tapeFor(reading(), run([0, 10])).noSpend.usual, null)
+  })
+})
+
+describe('reading the days out in words', () => {
+  test('the count leads, measured against the usual', () => {
+    const [first] = dayNotesFor(tapeFor(reading(), run([0, 0, 30, 40]), 2), false)
+
+    assert.match(first!, /2 days cost nothing/)
+    assert.match(first!, /against 2 in an average period/)
+    assert.match(first!, /longest run was 2 in a row/)
+  })
+
+  test('a part-finished period says so far, and a closed one does not', () => {
+    assert.match(dayNotesFor(tapeFor(reading(), run([0, 30])), true)[0]!, /so far/)
+    assert.doesNotMatch(dayNotesFor(tapeFor(reading(), run([0, 30])), false)[0]!, /so far/)
+  })
+
+  test('a period with no no-spend days says that rather than nothing', () => {
+    const notes = dayNotesFor(tapeFor(reading(), run([30, 40]), 5), false)
+
+    assert.match(notes[0]!, /Not one day cost nothing/)
+    assert.match(notes[0]!, /average period manages 5/)
+  })
+
+  test('the scale is explained only when something is actually cut off', () => {
+    const flat = dayNotesFor(tapeFor(reading(), run([100, 100, 100])), false)
+    assert.ok(
+      !flat.some((note) => /cut off/.test(note)),
+      'nothing clipped, so no explanation is owed',
+    )
+
+    const spiked = dayNotesFor(
+      tapeFor(reading(), run([4000, ...Array.from({ length: 29 }, () => 100)])),
+      false,
+    )
+    assert.ok(spiked.some((note) => /drawn cut off/.test(note)))
+  })
+
+  test('a single no-spend day is not described as a run', () => {
+    const [first] = dayNotesFor(tapeFor(reading(), run([0, 30, 40])), false)
+
+    assert.match(first!, /1 day cost nothing/)
+    assert.doesNotMatch(first!, /run/)
   })
 })
 

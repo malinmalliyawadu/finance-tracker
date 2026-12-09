@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { BudgetPressure } from '../../components/budget-pressure.tsx'
 import { CategoryBars } from '../../components/category-bars.tsx'
 import { Commentary } from '../../components/commentary.tsx'
+import { DayByDay } from '../../components/day-by-day.tsx'
 import { DayTape } from '../../components/day-tape.tsx'
 import { FlowLedger } from '../../components/flow-ledger.tsx'
 import { FlowTrend } from '../../components/flow-trend.tsx'
@@ -16,6 +17,7 @@ import {
   getDays,
   getFlowPace,
   getHealth,
+  getNoSpendHistory,
   getPeriods,
   getSettings,
   getSieve,
@@ -75,8 +77,19 @@ export default async function DashboardPage({
 
   const partial = active.isCurrent && active.elapsedDays < active.totalDays
 
-  const [sieve, trend, categories, health, pace, budget, biggest, settings, days, recent] =
-    await Promise.all([
+  const [
+    sieve,
+    trend,
+    categories,
+    health,
+    pace,
+    budget,
+    biggest,
+    settings,
+    days,
+    noSpendHistory,
+    recent,
+  ] = await Promise.all([
       getSieve(selected),
       getTrend(13),
       getCategoryTotals(selected),
@@ -86,6 +99,7 @@ export default async function DashboardPage({
       getBiggestPurchase(selected),
       getSettings(),
       getDays(selected),
+      getNoSpendHistory(),
       // Not filtered to the period while that period is the one we are living
       // in: on its first days the newest thing that happened is still filed
       // under the period before, and a feed that hides it is a feed that says
@@ -101,6 +115,15 @@ export default async function DashboardPage({
   const others = trend.filter((point) => point.periodStart !== selected && closed.has(point.periodStart))
   const wholePeriodAverage =
     others.length > 0 ? others.reduce((sum, p) => sum + p.living, 0) / others.length : 0
+
+  // The same rule the spending benchmark uses: other closed periods only. A
+  // period still running has had fewer days in which to record a no-spend day,
+  // and averaging it in understates what a full period usually manages.
+  const otherNoSpend = noSpendHistory.filter((point) => point.periodStart !== selected)
+  const noSpendUsual =
+    otherNoSpend.length > 0
+      ? otherNoSpend.reduce((sum, point) => sum + point.days, 0) / otherNoSpend.length
+      : null
 
   const reading: Reading = {
     periodStart: selected,
@@ -118,7 +141,7 @@ export default async function DashboardPage({
   const flows = flowsFor(reading)
   const insights = insightsFor(reading)
   const pressure = pressureFor(budget, partial)
-  const tape = tapeFor(reading, days)
+  const tape = tapeFor(reading, days, noSpendUsual)
 
   const previous = periods.find((p) => p.start < selected && p.hasData)
   const daysLeft = Math.max(active.totalDays - active.elapsedDays, 0)
@@ -273,6 +296,20 @@ export default async function DashboardPage({
 
           <section className="card card-flat">
             <FlowLedger flows={flows} />
+          </section>
+
+          <section className="card">
+            <div className="card-head">
+              <div>
+                <h2>Day by day</h2>
+                <p>
+                  What each day of the period cost, and the days that cost nothing. The scale is
+                  set by a typical high day rather than the tallest one, so a single large bill
+                  cannot flatten the rest of the period into a smear.
+                </p>
+              </div>
+            </div>
+            <DayByDay tape={tape} partial={partial} periodStart={selected} />
           </section>
 
           {insights.length > 0 && (
