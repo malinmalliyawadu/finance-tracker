@@ -30,6 +30,7 @@ export function CategoryBars({
   showCapitalTag = true,
   limits,
   partial = false,
+  compact = false,
 }: {
   totals: CategoryTotal[]
   periodStart: string | null
@@ -40,13 +41,15 @@ export function CategoryBars({
   limits?: Map<string, CategoryLimit>
   /** The period is still running, so pace is worth measuring. */
   partial?: boolean
+  /** A glance on the overview: tighter rows, no tags. */
+  compact?: boolean
 }) {
   const visible = totals.filter((total) => total.amount > 0)
   if (visible.length === 0) {
     return (
-      <div className="empty">
+      <div className="empty empty-inline">
         <strong>Nothing to show</strong>
-        No categorised spending in this period.
+        <span>No categorised spending in this period.</span>
       </div>
     )
   }
@@ -66,7 +69,7 @@ export function CategoryBars({
   )
 
   return (
-    <div>
+    <div className={compact ? 'cats is-compact' : 'cats'}>
       {visible.map((total) => {
         const href = total.categoryId
           ? `/transactions?category=${total.categoryId}${periodStart ? `&period=${periodStart}` : ''}`
@@ -82,31 +85,28 @@ export function CategoryBars({
             )
           : undefined
 
-        const base = total.isConsumption ? 'var(--living)' : 'var(--capital)'
-        const fill =
+        const tone =
           verdict?.tone === 'over'
-            ? 'var(--alert)'
+            ? 'is-over'
             : verdict?.tone === 'ahead'
-              ? 'var(--warn)'
-              : base
+              ? 'is-ahead'
+              : total.isConsumption
+                ? ''
+                : 'is-capital'
 
         return (
           <Link key={total.category} href={href} className="cat-row">
             <span className="cat-name">
               <span>{total.category}</span>
-              {!total.isConsumption && showCapitalTag && (
+              {!total.isConsumption && showCapitalTag && !compact && (
                 <span className="tag tag-capital">not spending</span>
               )}
             </span>
 
             <span className="cat-track">
               <span
-                className="cat-fill"
-                style={{
-                  width: `${Math.max(1, (total.amount / widest) * 100)}%`,
-                  background: fill,
-                  opacity: 0.85,
-                }}
+                className={`cat-fill ${tone}`}
+                style={{ width: `${Math.max(1, (total.amount / widest) * 100)}%` }}
               />
               {limit ? (
                 <Tooltip

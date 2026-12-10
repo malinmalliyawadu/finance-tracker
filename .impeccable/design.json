@@ -1,0 +1,684 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-10T01:40:44+00:00",
+  "title": "Design System: Ledger",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Night Ground",
+        "canonical": "oklch(15.8% 0.002 197)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242525",
+          "#414242",
+          "#606161",
+          "#818383",
+          "#a4a5a5",
+          "#c8c9c9",
+          "#eeefef"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Panel",
+        "canonical": "oklch(18.9% 0.004 165)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242525",
+          "#414241",
+          "#5f6261",
+          "#808382",
+          "#a3a6a4",
+          "#c7cac8",
+          "#edefee"
+        ]
+      },
+      "surface-2": {
+        "role": "neutral",
+        "displayName": "Raised Panel",
+        "canonical": "oklch(21.4% 0.005 174)",
+        "tonalRamp": [
+          "#0a0b0b",
+          "#242525",
+          "#404342",
+          "#5e6261",
+          "#7f8382",
+          "#a2a6a5",
+          "#c7cac9",
+          "#edefee"
+        ]
+      },
+      "surface-3": {
+        "role": "neutral",
+        "displayName": "Well",
+        "canonical": "oklch(24.7% 0.007 164)",
+        "tonalRamp": [
+          "#0a0b0b",
+          "#232624",
+          "#3f4341",
+          "#5e6260",
+          "#7f8481",
+          "#a1a6a4",
+          "#c6cac8",
+          "#ecefee"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(24.8% 0.005 174)",
+        "tonalRamp": [
+          "#0a0b0b",
+          "#242525",
+          "#404342",
+          "#5f6261",
+          "#7f8382",
+          "#a2a6a5",
+          "#c7cac9",
+          "#edefee"
+        ]
+      },
+      "hairline-strong": {
+        "role": "neutral",
+        "displayName": "Strong Hairline",
+        "canonical": "oklch(30.3% 0.009 160)",
+        "tonalRamp": [
+          "#0a0c0b",
+          "#232624",
+          "#3f4341",
+          "#5d635f",
+          "#7e8480",
+          "#a1a7a3",
+          "#c5cac7",
+          "#ecefed"
+        ]
+      },
+      "hairline-hover": {
+        "role": "neutral",
+        "displayName": "Hover Hairline",
+        "canonical": "oklch(36.4% 0.010 157)",
+        "tonalRamp": [
+          "#0a0c0b",
+          "#232624",
+          "#3e4340",
+          "#5d635f",
+          "#7d8480",
+          "#a0a7a2",
+          "#c5cbc7",
+          "#ecf0ed"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "oklch(94.9% 0.004 157)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242525",
+          "#414241",
+          "#5f6260",
+          "#808381",
+          "#a3a6a4",
+          "#c7cac8",
+          "#edefee"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Soft Ink",
+        "canonical": "oklch(81.1% 0.009 161)",
+        "tonalRamp": [
+          "#0a0c0b",
+          "#232624",
+          "#3f4341",
+          "#5d635f",
+          "#7e8480",
+          "#a0a7a3",
+          "#c5cbc7",
+          "#ecefed"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "canonical": "oklch(66.6% 0.010 161)",
+        "tonalRamp": [
+          "#0a0c0b",
+          "#232624",
+          "#3e4341",
+          "#5d635f",
+          "#7d8480",
+          "#a0a7a3",
+          "#c5cbc7",
+          "#ebf0ed"
+        ]
+      },
+      "faint": {
+        "role": "neutral",
+        "displayName": "Faint",
+        "canonical": "oklch(59.9% 0.010 161)",
+        "tonalRamp": [
+          "#0a0c0b",
+          "#232624",
+          "#3e4340",
+          "#5c635f",
+          "#7d8480",
+          "#a0a7a3",
+          "#c5cbc7",
+          "#ebf0ed"
+        ]
+      },
+      "mint": {
+        "role": "primary",
+        "displayName": "Survey Mint",
+        "canonical": "oklch(85.9% 0.087 163)",
+        "tonalRamp": [
+          "#010f08",
+          "#072c1e",
+          "#134e37",
+          "#287153",
+          "#4c9373",
+          "#70b695",
+          "#a1d8bc",
+          "#d3f9e5"
+        ]
+      },
+      "mint-hover": {
+        "role": "primary",
+        "displayName": "Pale Mint",
+        "canonical": "oklch(90.1% 0.067 163)",
+        "tonalRamp": [
+          "#030e09",
+          "#112b20",
+          "#234b3a",
+          "#3a6d56",
+          "#5b8f77",
+          "#7eb399",
+          "#aad5c0",
+          "#d9f7e8"
+        ]
+      },
+      "on-mint": {
+        "role": "primary",
+        "displayName": "Forest Ink",
+        "canonical": "oklch(17.6% 0.024 165)",
+        "tonalRamp": [
+          "#080c0a",
+          "#1f2723",
+          "#39453f",
+          "#55665e",
+          "#76877f",
+          "#98aaa1",
+          "#becdc6",
+          "#e7f1ec"
+        ]
+      },
+      "sky": {
+        "role": "secondary",
+        "displayName": "Inflow Sky",
+        "canonical": "oklch(75.9% 0.128 250)",
+        "tonalRamp": [
+          "#000c1c",
+          "#022647",
+          "#054377",
+          "#1863a6",
+          "#3f86cc",
+          "#63aaf2",
+          "#97ceff",
+          "#ccf3ff"
+        ]
+      },
+      "amber": {
+        "role": "tertiary",
+        "displayName": "Lamp Amber",
+        "canonical": "oklch(80.8% 0.127 75)",
+        "tonalRamp": [
+          "#150800",
+          "#391e00",
+          "#613700",
+          "#8a5400",
+          "#ae7502",
+          "#d3983c",
+          "#f0c07d",
+          "#ffe9bb"
+        ]
+      },
+      "coral": {
+        "role": "tertiary",
+        "displayName": "Fault Coral",
+        "canonical": "oklch(76.7% 0.138 29)",
+        "tonalRamp": [
+          "#1a0302",
+          "#44110d",
+          "#72231c",
+          "#a13a30",
+          "#c75d51",
+          "#ef8172",
+          "#ffaea1",
+          "#ffdcd2"
+        ]
+      },
+      "spent": {
+        "role": "money",
+        "displayName": "Spent Sage",
+        "canonical": "oklch(57.6% 0.020 164)",
+        "tonalRamp": [
+          "#090c0a",
+          "#202724",
+          "#3a4540",
+          "#57655e",
+          "#78867f",
+          "#9aa9a2",
+          "#c0ccc6",
+          "#e8f1ec"
+        ]
+      },
+      "put": {
+        "role": "money",
+        "displayName": "Put-Away Green",
+        "canonical": "oklch(59.0% 0.094 164)",
+        "tonalRamp": [
+          "#000f08",
+          "#022d1e",
+          "#074f37",
+          "#1c7252",
+          "#449473",
+          "#69b895",
+          "#9cd9bc",
+          "#d0fae5"
+        ]
+      },
+      "terrain-1": {
+        "role": "terrain",
+        "displayName": "Terrain Green 1",
+        "tonalRamp": [
+          "#0f1f19",
+          "#12271f",
+          "#163026",
+          "#1a3a2d",
+          "#1e4434",
+          "#224e3c",
+          "#275944",
+          "#2c644d",
+          "#327056",
+          "#387c60"
+        ]
+      },
+      "terrain-2": {
+        "role": "terrain",
+        "displayName": "Terrain Green 2",
+        "tonalRamp": [
+          "#0f1f19",
+          "#12271f",
+          "#163026",
+          "#1a3a2d",
+          "#1e4434",
+          "#224e3c",
+          "#275944",
+          "#2c644d",
+          "#327056",
+          "#387c60"
+        ]
+      },
+      "terrain-3": {
+        "role": "terrain",
+        "displayName": "Terrain Green 3",
+        "tonalRamp": [
+          "#0f1f19",
+          "#12271f",
+          "#163026",
+          "#1a3a2d",
+          "#1e4434",
+          "#224e3c",
+          "#275944",
+          "#2c644d",
+          "#327056",
+          "#387c60"
+        ]
+      },
+      "terrain-4": {
+        "role": "terrain",
+        "displayName": "Terrain Green 4",
+        "tonalRamp": [
+          "#0f1f19",
+          "#12271f",
+          "#163026",
+          "#1a3a2d",
+          "#1e4434",
+          "#224e3c",
+          "#275944",
+          "#2c644d",
+          "#327056",
+          "#387c60"
+        ]
+      },
+      "terrain-5": {
+        "role": "terrain",
+        "displayName": "Terrain Green 5",
+        "tonalRamp": [
+          "#0f1f19",
+          "#12271f",
+          "#163026",
+          "#1a3a2d",
+          "#1e4434",
+          "#224e3c",
+          "#275944",
+          "#2c644d",
+          "#327056",
+          "#387c60"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The Overview cumulative ahead figure; one per app."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Budget summary figure; 28px and 26px siblings for the budget glance and recurring strip."
+      },
+      "headline-sm": {
+        "displayName": "Headline Small",
+        "purpose": "Recurring summary strip figures."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Section figures: period bar values, sieve total, sign-in heading."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Page titles in the top bar."
+      },
+      "title-sm": {
+        "displayName": "Section Title",
+        "purpose": "Card section headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Table rows, category rows, lists, stat rows."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Meta lines, legends, field labels, row sub-lines; table headers at 12px faint."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Chart ticks and labels, tape annotations."
+      }
+    },
+    "shadows": [
+      {
+        "name": "popover",
+        "value": "0 2px 6px rgb(0 0 0 / 0.35), 0 16px 40px rgb(0 0 0 / 0.45)",
+        "purpose": "Period menu."
+      },
+      {
+        "name": "tooltip",
+        "value": "0 2px 6px rgb(0 0 0 / 0.35), 0 12px 28px rgb(0 0 0 / 0.45)",
+        "purpose": "Chart and info tooltips."
+      },
+      {
+        "name": "dialog",
+        "value": "0 4px 12px rgb(0 0 0 / 0.4), 0 28px 70px rgb(0 0 0 / 0.55)",
+        "purpose": "Command menu panel, over a rgb(4 5 5 / 0.62) backdrop."
+      },
+      {
+        "name": "sheet",
+        "value": "0 24px 60px rgb(0 0 0 / 0.45)",
+        "purpose": "Sign-in card."
+      },
+      {
+        "name": "knockout",
+        "value": "0 0 0 2px var(--surface)",
+        "purpose": "Limit and pace marks cut out of the bar behind them (2px on surface-2 under hover)."
+      },
+      {
+        "name": "focus-field",
+        "value": "0 0 0 3px color-mix(in srgb, var(--mint) 14%, transparent)",
+        "purpose": "Focused inputs, with border to mint at 60%. Other controls use a 2px mint outline at 70%, offset 2px."
+      }
+    ],
+    "motion": [
+      {
+        "name": "state",
+        "value": "120ms ease-out",
+        "purpose": "Hover, border, colour and press transitions on every control."
+      },
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Entrances and small movements (menus, tooltip, command menu, link arrow nudge)."
+      },
+      {
+        "name": "menu-in",
+        "value": "160ms var(--ease-out), from translateY(-4px) scale(0.98)",
+        "purpose": "Period menu."
+      },
+      {
+        "name": "tip-in",
+        "value": "140ms var(--ease-out), 4px rise",
+        "purpose": "Tooltips."
+      },
+      {
+        "name": "cmdk-in",
+        "value": "180ms var(--ease-out), from translateY(-6px) scale(0.985)",
+        "purpose": "Command menu; backdrop fades 160ms."
+      },
+      {
+        "name": "press",
+        "value": "scale(0.98)",
+        "purpose": "Button active state."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "durations 0.01ms",
+        "purpose": "prefers-reduced-motion collapses every animation and transition."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "flow-legend",
+        "value": "1080px"
+      },
+      {
+        "name": "hero-stack",
+        "value": "1040px"
+      },
+      {
+        "name": "single-column",
+        "value": "960px"
+      },
+      {
+        "name": "sieve-container",
+        "value": "820px (container query)"
+      },
+      {
+        "name": "phone-shell",
+        "value": "760px"
+      },
+      {
+        "name": "table-stack",
+        "value": "600px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one filled action on a surface: save, sign in, upload.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Save budget</button>",
+      "css": ".ds-btn{font-family:var(--font-sans),Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--hairline-strong);border-radius:var(--r);font-size:13px;font-weight:500;cursor:pointer;transition:background-color 120ms ease-out,border-color 120ms ease-out,color 120ms ease-out,transform 120ms ease-out}.ds-btn:active{transform:scale(0.98)}.ds-btn:focus-visible{outline:2px solid color-mix(in srgb,var(--mint) 70%,transparent);outline-offset:2px}.ds-btn-primary{border-color:var(--mint);background:var(--mint);color:#06140e;font-weight:600}.ds-btn-primary:hover{border-color:var(--mint-hover);background:var(--mint-hover)}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Default button on a raised panel with a strong hairline.",
+      "html": "<button class=\"ds-btn ds-btn-secondary\">Export CSV</button>",
+      "css": ".ds-btn{font-family:var(--font-sans),Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--hairline-strong);border-radius:var(--r);font-size:13px;font-weight:500;cursor:pointer;transition:background-color 120ms ease-out,border-color 120ms ease-out,transform 120ms ease-out}.ds-btn:active{transform:scale(0.98)}.ds-btn:focus-visible{outline:2px solid color-mix(in srgb,var(--mint) 70%,transparent);outline-offset:2px}.ds-btn-secondary{background:var(--surface-2);color:var(--ink)}.ds-btn-secondary:hover{border-color:#3a403c;background:var(--surface-3)}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Low-emphasis action beside a primary.",
+      "html": "<button class=\"ds-btn-ghost\">Cancel</button>",
+      "css": ".ds-btn-ghost{font-family:var(--font-sans),Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;height:32px;padding:0 12px;border:1px solid transparent;border-radius:var(--r);background:transparent;color:var(--muted);font-size:13px;font-weight:500;cursor:pointer;transition:background-color 120ms ease-out,color 120ms ease-out}.ds-btn-ghost:hover{background:var(--surface-2);color:var(--ink)}.ds-btn-ghost:focus-visible{outline:2px solid color-mix(in srgb,var(--mint) 70%,transparent);outline-offset:2px}"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "32px field on the night ground with a mint focus ring.",
+      "html": "<label class=\"ds-search\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"><circle cx=\"8.75\" cy=\"8.75\" r=\"5.25\"/><path d=\"m12.6 12.6 4 4\"/></svg><input placeholder=\"Search transactions\"></label>",
+      "css": ".ds-search{position:relative;display:flex;align-items:center;width:300px;color:var(--faint)}.ds-search svg{position:absolute;left:10px;pointer-events:none}.ds-search input{font-family:var(--font-sans),Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums;width:100%;height:32px;padding:0 10px 0 32px;border:1px solid var(--hairline-strong);border-radius:var(--r);background:var(--ground);color:var(--ink);font-size:13.5px;transition:border-color 120ms ease-out,box-shadow 120ms ease-out}.ds-search input::placeholder{color:var(--faint)}.ds-search input:hover{border-color:#3a403c}.ds-search input:focus-visible{outline:none;border-color:color-mix(in srgb,var(--mint) 60%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--mint) 14%,transparent)}"
+    },
+    {
+      "name": "Rail Navigation",
+      "kind": "nav",
+      "refersTo": "rail-link",
+      "description": "Left rail links; current page on the raised panel with a mint icon.",
+      "html": "<nav class=\"ds-rail\"><a class=\"ds-rail-link\" aria-current=\"page\" href=\"#\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 15.5c2.2-.4 3.4-2.6 5-4.6 1.4-1.8 2.6-2.1 3.7-.8 1 1.2 1.9 1.4 3.1-.4l3.2-5.2\"/><path d=\"M2.5 17.5h15\"/></svg><span>Overview</span></a><a class=\"ds-rail-link\" href=\"#\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"><path d=\"M3.5 5.5h13M3.5 10h13M3.5 14.5h8\"/></svg><span>Transactions</span><b class=\"ds-count\">3</b></a></nav>",
+      "css": ".ds-rail{font-family:var(--font-sans),Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;gap:1px;width:200px;padding:12px;background:var(--ground)}.ds-rail-link{display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;border-radius:var(--r);color:var(--muted);font-size:13.5px;font-weight:500;text-decoration:none;transition:background-color 120ms ease-out,color 120ms ease-out}.ds-rail-link:hover{background:var(--surface);color:var(--ink)}.ds-rail-link[aria-current=page]{background:var(--surface-2);color:var(--ink)}.ds-rail-link[aria-current=page] svg{color:var(--mint)}.ds-rail-link:focus-visible{outline:2px solid color-mix(in srgb,var(--mint) 70%,transparent);outline-offset:2px}.ds-count{margin-left:auto;min-width:20px;height:18px;padding:0 6px;border-radius:999px;background:color-mix(in srgb,var(--amber) 14%,transparent);color:var(--amber);font-size:11.5px;font-weight:600;line-height:18px;text-align:center}"
+    },
+    {
+      "name": "Tags",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "Verdict tags: over (amber), ahead of pace (amber outline), error (coral), living (mint), capital (put).",
+      "html": "<div class=\"ds-tags\"><span class=\"ds-tag ds-tag-warn\">Over by $42</span><span class=\"ds-tag ds-tag-pace\">Ahead of pace</span><span class=\"ds-tag ds-tag-living\">Living cost</span><span class=\"ds-tag ds-tag-capital\">Capital</span><span class=\"ds-tag ds-tag-alert\">Sync failed</span></div>",
+      "css": ".ds-tags{display:flex;flex-wrap:wrap;gap:8px}.ds-tag{font-family:var(--font-sans),Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:5px;font-size:11.5px;font-weight:600;line-height:1;white-space:nowrap}.ds-tag-warn{background:color-mix(in srgb,var(--amber) 13%,transparent);color:var(--amber)}.ds-tag-pace{border:1px solid color-mix(in srgb,var(--amber) 35%,transparent);color:var(--amber);font-weight:500}.ds-tag-living{background:color-mix(in srgb,var(--mint) 11%,transparent);color:var(--mint)}.ds-tag-capital{background:color-mix(in srgb,var(--put) 22%,transparent);color:#9ed4bb;font-weight:500}.ds-tag-alert{background:color-mix(in srgb,var(--coral) 13%,transparent);color:var(--coral)}"
+    },
+    {
+      "name": "Card with Info Mark",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Hairline panel; section title with an info mark holding the explanation, one interpreting line.",
+      "html": "<section class=\"ds-card\"><h2 class=\"ds-h\">Where it went <span class=\"ds-info\" tabindex=\"0\" aria-label=\"About this section\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"><circle cx=\"10\" cy=\"10\" r=\"7.25\"/><path d=\"M10 9v4.5\"/><circle cx=\"10\" cy=\"6.5\" r=\".4\" fill=\"currentColor\"/></svg></span></h2><p class=\"ds-figure\">$3,412.80</p><p class=\"ds-read\">On this pace the period ends <strong>$180</strong> inside the budget.</p></section>",
+      "css": ".ds-card{font-family:var(--font-sans),Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums;width:360px;padding:18px 20px;border:1px solid var(--hairline);border-radius:var(--r-lg);background:var(--surface);color:var(--ink)}.ds-h{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:14px;font-weight:600;letter-spacing:-0.01em}.ds-info{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;color:var(--faint);cursor:help;transition:color 120ms ease-out}.ds-info:hover,.ds-info:focus-visible{color:var(--ink);outline:none}.ds-figure{margin:14px 0 6px;font-size:22px;font-weight:600;letter-spacing:-0.02em;line-height:1.2}.ds-read{margin:0;color:var(--muted);font-size:13px}.ds-read strong{color:var(--ink);font-weight:600}"
+    },
+    {
+      "name": "Bars Against a Limit",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Subgrid category/budget rows: sage within, half amber ahead of pace, solid amber over, ink limit mark with knockout ring.",
+      "html": "<div class=\"ds-cats\"><a class=\"ds-row\" href=\"#\"><span>Groceries</span><span class=\"ds-track\"><i class=\"ds-fill\" style=\"width:52%\"></i><b class=\"ds-mark\" style=\"left:70%\"></b></span><span class=\"ds-val\">$412</span></a><a class=\"ds-row\" href=\"#\"><span>Eating out</span><span class=\"ds-track\"><i class=\"ds-fill is-ahead\" style=\"width:78%\"></i><b class=\"ds-mark\" style=\"left:90%\"></b></span><span class=\"ds-val\">$236</span></a><a class=\"ds-row\" href=\"#\"><span>Fuel</span><span class=\"ds-track\"><i class=\"ds-fill is-over\" style=\"width:100%\"></i><b class=\"ds-mark\" style=\"left:84%\"></b></span><span class=\"ds-val\">$188</span></a></div>",
+      "css": ".ds-cats{font-family:var(--font-sans),Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums;display:grid;grid-template-columns:fit-content(200px) minmax(0,1fr) auto;column-gap:16px;width:420px;color:var(--ink);font-size:13.5px}.ds-row{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;margin:0 -8px;padding:8px;border-radius:var(--r);color:inherit;text-decoration:none;transition:background-color 120ms ease-out}.ds-row:hover{background:var(--surface-2)}.ds-row:focus-visible{outline:2px solid color-mix(in srgb,var(--mint) 70%,transparent)}.ds-track{position:relative;height:8px;border-radius:999px;background:var(--surface-3)}.ds-fill{display:block;height:100%;max-width:100%;border-radius:inherit;background:var(--spent)}.ds-fill.is-ahead{background:color-mix(in srgb,var(--amber) 55%,var(--surface-3))}.ds-fill.is-over{background:var(--amber)}.ds-mark{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:1px;background:var(--ink);box-shadow:0 0 0 1.5px var(--surface)}.ds-val{text-align:right;white-space:nowrap}"
+    },
+    {
+      "name": "Period Bar",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Income as one pill: living, put away, left over, with a sky frame for what income covers and amber hatch past it.",
+      "html": "<div class=\"ds-pflow\"><span class=\"ds-frame\" style=\"width:calc(82% + 6px)\"></span><div class=\"ds-bar\"><i style=\"width:48%;background:var(--spent)\"></i><i style=\"width:22%;background:var(--put)\"></i><i style=\"width:12%;background:var(--mint)\"></i></div></div><div class=\"ds-pflow\"><span class=\"ds-frame\" style=\"width:calc(76% + 6px)\"></span><div class=\"ds-bar\"><i style=\"width:60%;background:var(--spent)\"></i><i style=\"width:30%;background:var(--put)\"></i></div><span class=\"ds-over\" style=\"left:76%;width:14%\"></span></div>",
+      "css": ".ds-pflow{position:relative;width:420px;margin:10px 0 18px}.ds-frame{position:absolute;top:-3px;left:-3px;height:20px;border:1px solid color-mix(in srgb,var(--sky) 60%,transparent);border-radius:999px;pointer-events:none}.ds-bar{display:flex;gap:2px;height:14px;border-radius:999px;overflow:hidden;background:var(--surface-3)}.ds-bar i{display:block;height:100%;transition:filter 120ms ease-out}.ds-bar i:hover{filter:brightness(1.15)}.ds-over{position:absolute;top:0;height:14px;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--amber) 75%,transparent) 0 2px,transparent 2px 6px);pointer-events:none}"
+    },
+    {
+      "name": "Contour Terrain",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Signature hero: hypsometric bands with mint isolines, put-away wash to a dashed line, amber hatch above the crest, gain and loss bars.",
+      "html": "<svg class=\"ds-contour\" viewBox=\"0 0 420 200\" width=\"420\" height=\"200\"><defs><clipPath id=\"dsT\"><path d=\"M0 150 L0 140 L60 120 L120 112 L180 90 L240 84 L300 60 L360 52 L420 40 L420 150Z\"/></clipPath><pattern id=\"dsH\" width=\"5\" height=\"5\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(45)\"><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"5\" stroke=\"color-mix(in srgb, var(--amber) 42%, transparent)\" stroke-width=\"1.25\"/></pattern></defs><g clip-path=\"url(#dsT)\"><rect y=\"125\" width=\"420\" height=\"25\" fill=\"#0f1f19\"/><rect y=\"100\" width=\"420\" height=\"25\" fill=\"#163026\"/><rect y=\"75\" width=\"420\" height=\"25\" fill=\"#1e4434\"/><rect y=\"50\" width=\"420\" height=\"25\" fill=\"#275944\"/><rect y=\"25\" width=\"420\" height=\"25\" fill=\"#327056\"/><g stroke=\"color-mix(in srgb, var(--mint) 20%, transparent)\"><line x1=\"0\" x2=\"420\" y1=\"125\" y2=\"125\"/><line x1=\"0\" x2=\"420\" y1=\"100\" y2=\"100\"/><line x1=\"0\" x2=\"420\" y1=\"75\" y2=\"75\"/><line x1=\"0\" x2=\"420\" y1=\"50\" y2=\"50\"/></g><path d=\"M0 150 L0 148 L120 132 L240 116 L300 104 L360 98 L420 92 L420 150Z\" fill=\"rgb(236 239 237 / 0.07)\"/></g><path d=\"M300 60 L330 50 L360 40 L360 52 L330 56Z\" fill=\"url(#dsH)\"/><path d=\"M0 148 L120 132 L240 116 L300 104 L360 98 L420 92\" fill=\"none\" stroke=\"color-mix(in srgb, var(--ink) 55%, transparent)\" stroke-width=\"1.25\" stroke-dasharray=\"3 3\"/><path d=\"M0 140 L60 120 L120 112 L180 90 L240 84 L300 60 L360 52\" fill=\"none\" stroke=\"var(--mint)\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M360 52 L420 40\" fill=\"none\" stroke=\"var(--mint)\" stroke-width=\"2\" stroke-dasharray=\"4 4\" stroke-opacity=\"0.7\"/><line x1=\"0\" x2=\"420\" y1=\"150\" y2=\"150\" stroke=\"var(--hairline-strong)\"/><g><rect x=\"22\" y=\"172\" width=\"16\" height=\"16\" rx=\"2\" fill=\"color-mix(in srgb, var(--mint) 38%, transparent)\"/><rect x=\"82\" y=\"164\" width=\"16\" height=\"24\" rx=\"2\" fill=\"color-mix(in srgb, var(--mint) 38%, transparent)\"/><rect x=\"142\" y=\"180\" width=\"16\" height=\"8\" rx=\"2\" fill=\"color-mix(in srgb, var(--amber) 45%, transparent)\"/><rect x=\"202\" y=\"160\" width=\"16\" height=\"28\" rx=\"2\" fill=\"color-mix(in srgb, var(--mint) 38%, transparent)\"/><rect x=\"262\" y=\"168\" width=\"16\" height=\"20\" rx=\"2\" fill=\"var(--mint)\"/><rect x=\"322\" y=\"176\" width=\"16\" height=\"12\" rx=\"2\" fill=\"color-mix(in srgb, var(--mint) 38%, transparent)\"/><rect x=\"382\" y=\"174\" width=\"16\" height=\"14\" rx=\"2\" fill=\"color-mix(in srgb, var(--mint) 38%, transparent)\" fill-opacity=\"0.55\"/></g><circle cx=\"300\" cy=\"60\" r=\"4\" fill=\"var(--ground)\" stroke=\"var(--mint)\" stroke-width=\"2\"/></svg>",
+      "css": ".ds-contour{display:block;background:var(--surface);border-radius:var(--r)}"
+    },
+    {
+      "name": "Command Menu",
+      "kind": "custom",
+      "refersTo": "command-menu",
+      "description": "Cmd/Ctrl+K or the ledger:command event; raised panel with the dialog shadow.",
+      "html": "<div class=\"ds-cmdk\"><div class=\"ds-cmdk-in\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"><circle cx=\"8.75\" cy=\"8.75\" r=\"5.25\"/><path d=\"m12.6 12.6 4 4\"/></svg><input placeholder=\"Jump to a page or search transactions\"></div><ul><li aria-selected=\"true\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 15.5c2.2-.4 3.4-2.6 5-4.6 1.4-1.8 2.6-2.1 3.7-.8 1 1.2 1.9 1.4 3.1-.4l3.2-5.2\"/><path d=\"M2.5 17.5h15\"/></svg>Overview<span>Page</span></li><li><svg width=\"18\" height=\"18\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"><path d=\"M3.5 5.5h13M3.5 10h13M3.5 14.5h8\"/></svg>Transactions<span>Page</span></li></ul></div>",
+      "css": ".ds-cmdk{font-family:var(--font-sans),Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums;width:460px;overflow:hidden;border:1px solid var(--hairline-strong);border-radius:14px;background:var(--surface-2);color:var(--ink);box-shadow:0 4px 12px rgb(0 0 0 / 0.4),0 28px 70px rgb(0 0 0 / 0.55)}.ds-cmdk-in{display:flex;align-items:center;gap:10px;height:52px;padding:0 14px 0 16px;border-bottom:1px solid var(--hairline-strong);color:var(--muted)}.ds-cmdk-in input{flex:1;height:100%;border:0;background:transparent;color:var(--ink);font:inherit;font-size:15px;outline:none}.ds-cmdk ul{margin:0;padding:6px;list-style:none}.ds-cmdk li{display:flex;align-items:center;gap:10px;height:38px;padding:0 10px;border-radius:var(--r);color:var(--ink-2);font-size:13.5px;cursor:pointer}.ds-cmdk li svg{color:var(--faint)}.ds-cmdk li:hover,.ds-cmdk li[aria-selected=true]{background:var(--surface-3);color:var(--ink)}.ds-cmdk li[aria-selected=true] svg{color:var(--mint)}.ds-cmdk li span{margin-left:auto;color:var(--faint);font-size:12px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Survey Sheet at Night",
+    "overview": "Ledger is a topographic survey read under a desk lamp: a near-black ground with a faint green cast, panels one step up from it, and hairlines rather than shadows to separate them. The one place the page is beautiful on purpose is the terrain on the Overview, where getting ahead is drawn as elevation in hypsometric greens. Everything around it is quiet, dense and exact, at the precision of a developer tool (Linear, Vercel's dashboard).\n\nColour is reserved for meaning, and each hue means one thing everywhere. Money that is gone is a sage grey, money kept is green, money in is sky, attention is amber, and only a broken thing is coral. Explanation is cut back to labels: how a chart works lives behind an info mark, and each section is allowed at most one short sentence that reads its numbers.\n\nThe system is dark only, one typeface, tabular figures everywhere, and no decoration that does not carry data.",
+    "keyCharacteristics": [
+      "Dark only: near-black ground (#0c0d0d), surfaces in three small steps, 1px hairlines.",
+      "One hue, one meaning: mint ahead, sky in, amber attention, coral broken.",
+      "Hatching is a meaning, not a texture: money that does not count, or money drawn from cash.",
+      "Manrope throughout, 400 to 700, tabular figures globally, negative tracking that tightens with size.",
+      "Flat panels; shadows only on things that float.",
+      "Rows align across a section through shared columns (subgrid).",
+      "Prose behind info marks; one interpreting line per section."
+    ],
+    "rules": [
+      {
+        "name": "The One Meaning Rule",
+        "body": "Each hue means one thing on every screen. If a new state needs colour, it borrows the hue whose meaning it shares or it stays grey.",
+        "section": "colors"
+      },
+      {
+        "name": "The Amber Ladder Rule",
+        "body": "Attention escalates within one hue, never across hues: solid amber is over a limit; half-strength, hollow or outlined amber is ahead of pace; amber hatching is money drawn from cash. Coral is not the next step up.",
+        "section": "colors"
+      },
+      {
+        "name": "The Coral Is Broken Rule",
+        "body": "Coral appears only when something is wrong with the books or the machinery: reconciliation failure, sync failure, form errors. Overspending is amber.",
+        "section": "colors"
+      },
+      {
+        "name": "The Quiet Within Rule",
+        "body": "A bar inside its limit stays Spent Sage. Only the two states worth acting on (ahead of pace, over) take a colour of their own.",
+        "section": "colors"
+      },
+      {
+        "name": "The Hatch Rule",
+        "body": "Diagonal hatching (135 degrees) means money that does not count or money drawn from cash: grey hatch for movement excluded from spending in the sieve, amber hatch for put-away above the terrain's crest and for spending past income on the period bar. Never use hatching as texture.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Everywhere Rule",
+        "body": "`font-variant-numeric: tabular-nums` is set on the body. Every figure lines up with the one above it; never switch to proportional figures for a number.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tightening Rule",
+        "body": "Letter-spacing tightens as size grows (-0.01em at 14px, -0.02em at 22px, -0.035em at 40px, -0.04em at display). Nothing is tracked open and nothing is uppercase.",
+        "section": "typography"
+      },
+      {
+        "name": "The Shared Column Rule",
+        "body": "Category rows, budget rows and budget-pressure rows are subgrid children of one parent grid, so every track starts and ends at the same x whatever the figures beside it say. Name columns are `fit-content`, tracks are fluid, figures are `auto` and right-aligned. A row that measures something against a limit belongs in this grid.",
+        "section": "layout"
+      },
+      {
+        "name": "The One Line Rule",
+        "body": "A section shows short labels, its figures, and at most one interpreting sentence that reads the numbers (for example the hero's comparison line, the sieve's comparison). How-it-works prose lives behind the info mark beside the heading, focusable and shown on hover or tap.",
+        "section": "layout"
+      },
+      {
+        "name": "The Hairline Not Shadow Rule",
+        "body": "Cards, rows and the rail are separated by 1px hairlines. If something casts a shadow, it is floating and will go away.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do give every hue exactly one job: mint ahead or selected, sky in, amber attention, coral broken.",
+      "Do escalate attention within amber: half strength, hollow or outlined for ahead of pace; solid for over; hatch for drawn from cash.",
+      "Do leave within-limit bars in Spent Sage (#6f7d76).",
+      "Do hatch at 135 degrees only for money that does not count or money drawn from cash.",
+      "Do separate panels with 1px hairlines and tonal steps, and keep shadows for floating layers.",
+      "Do set every figure in Manrope with tabular figures, tightening letter-spacing as the size grows.",
+      "Do put row-based comparisons (categories, budgets, pressure) in one subgrid so tracks align.",
+      "Do move how-it-works prose behind an info mark and keep one interpreting line per section.",
+      "Do opt new tables into the phone stacking pattern and give each cell a role.",
+      "Do draw references and unfinished values dashed."
+    ],
+    "donts": [
+      "Don't use coral for overspending or pace; coral is for errors only.",
+      "Don't colour a within-limit or ordinary state; only states worth acting on take colour.",
+      "Don't add drop shadows to cards, rows or the rail.",
+      "Don't introduce a second typeface or proportional figures for numbers.",
+      "Don't add uppercase labels, eyebrows or kickers above headings.",
+      "Don't put explanatory paragraphs under section headings.",
+      "Don't add a light theme; the system is dark only.",
+      "Don't use hatching, dashes or gradients as decoration."
+    ]
+  }
+}

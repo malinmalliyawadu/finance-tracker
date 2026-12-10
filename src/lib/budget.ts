@@ -15,7 +15,7 @@ export type BudgetVerdict = {
   tone: BudgetTone
   label: string
   /** Maps onto the tag classes in globals.css. */
-  tag: 'tag-alert' | 'tag-warn' | 'tag-living' | 'tag-ghost'
+  tag: 'tag-warn' | 'tag-pace' | 'tag-living' | 'tag-ghost'
 }
 
 export type BudgetProgress = {
@@ -36,14 +36,14 @@ export function verdictFor(progress: BudgetProgress, partial: boolean): BudgetVe
   const { budget, spent, expectedByNow } = progress
 
   if (spent > budget) {
-    return { tone: 'over', label: `over by ${moneyWhole(spent - budget)}`, tag: 'tag-alert' }
+    return { tone: 'over', label: `over by ${moneyWhole(spent - budget)}`, tag: 'tag-warn' }
   }
 
   if (partial) {
     // Within the limit, but spending faster than the limit can survive. Worth
     // saying now, while there is still a period left in which to act on it.
     if (spent > expectedByNow * PACE_TOLERANCE) {
-      return { tone: 'ahead', label: 'ahead of pace', tag: 'tag-warn' }
+      return { tone: 'ahead', label: 'ahead of pace', tag: 'tag-pace' }
     }
     return { tone: 'on-track', label: 'on track', tag: 'tag-living' }
   }

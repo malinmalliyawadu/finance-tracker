@@ -5,5 +5,17 @@
       "maxFindings": 5,
       "maxChars": 8000
     }
+  },
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "sf mono",
+        "createdAt": "2026-12-10T01:42:01.955Z",
+        "reason": "agent decided: system monospace fallback for inline <code> only; DESIGN.md typography documents ui-monospace as the inline-code exception"
+      }
+    ]
   }
 }

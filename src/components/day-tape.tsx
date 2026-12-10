@@ -245,7 +245,7 @@ function WeekAxis({ days, todayIndex }: { days: TapeDay[]; todayIndex: number })
   return (
     <div className="tape-weeks" aria-hidden>
       {marks
-        .filter(({ index }) => Math.abs(index - todayIndex) > 2)
+        .filter(({ index }) => todayIndex < 0 || Math.abs(index - todayIndex) > 4)
         .map(({ day, index }) => (
           <span
             key={day.date}

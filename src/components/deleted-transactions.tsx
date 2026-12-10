@@ -17,14 +17,14 @@ export function DeletedTransactions({ rows }: { rows: DeletedTransactionRow[] })
     return (
       <div className="empty">
         <strong>Nothing deleted</strong>
-        Rows deleted from the transactions list appear here and can be put back.
+        <span>Rows deleted from the transactions list appear here and can be put back.</span>
       </div>
     )
   }
 
   return (
     <div className="table-wrap">
-      <table>
+      <table className="ledger is-stacking">
         <thead>
           <tr>
             <th style={{ width: 104 }}>Date</th>
@@ -58,36 +58,29 @@ function Row({ row }: { row: DeletedTransactionRow }) {
   if (restored) return null
 
   return (
-    <tr style={pending ? { opacity: 0.5 } : undefined}>
-      <td className="col-num" style={{ textAlign: 'left', fontSize: 12, color: 'var(--ink-muted)' }}>
-        {fullDate(row.date)}
-      </td>
+    <tr className={pending ? 'is-pending' : undefined}>
+      <td className="col-date cell-sub">{fullDate(row.date)}</td>
 
-      <td>
+      <td className="cell-main">
         <span className="desc">
           <strong>{row.description}</strong>
         </span>
       </td>
 
-      <td className="col-account" style={{ color: 'var(--ink-muted)', fontSize: 12 }}>
-        {row.account}
-      </td>
+      <td className="col-account cell-sub">{row.account}</td>
 
-      <td style={{ color: 'var(--ink-muted)', fontSize: 12 }}>{dateTime(row.deletedAt)}</td>
+      <td className="col-meta cell-sub cell-fill" data-label="deleted">{dateTime(row.deletedAt)}</td>
 
-      <td className="col-amount">
-        <span
-          className={row.amount > 0 ? 'amount-in' : 'amount-out'}
-          style={{ color: 'var(--ink-faint)' }}
-        >
+      <td className="col-amount cell-amount">
+        <span className="amount-muted">
           {money(row.amount)}
         </span>
       </td>
 
-      <td>
+      <td className="cell-action">
         <button
           type="button"
-          className="btn btn-quiet btn-small"
+          className="btn btn-ghost btn-sm"
           disabled={pending}
           onClick={() => {
             startTransition(async () => {

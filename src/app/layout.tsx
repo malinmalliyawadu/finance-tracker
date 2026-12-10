@@ -4,38 +4,20 @@ import localFont from 'next/font/local'
 import './globals.css'
 
 /**
- * The three families are committed to `src/fonts` rather than fetched from
- * Google at build time. `next/font/google` downloads the files during the
- * build, which made every production build depend on fonts.gstatic.com being
- * reachable from inside the Docker builder — and when it was not, the build
- * failed outright rather than degrading to a fallback face. See
- * `src/fonts/README.md` for what each file is and how to refresh it.
+ * One family, committed to `src/fonts` rather than fetched from Google at build
+ * time. `next/font/google` downloads the file during the build, which made
+ * every production build depend on fonts.gstatic.com being reachable from
+ * inside the Docker builder - and when it was not, the build failed outright
+ * rather than degrading to a fallback face. See `src/fonts/README.md`.
+ *
+ * Manrope carries everything: headings, prose and every figure. Its tabular
+ * figures line up in columns, so the ledger needs no separate monospace face.
  */
-const display = localFont({
-  src: '../fonts/bricolage-grotesque-latin-600-700.woff2',
-  weight: '600 700',
+const sans = localFont({
+  src: '../fonts/manrope-latin-200-800.woff2',
+  weight: '200 800',
   style: 'normal',
-  variable: '--font-display',
-  display: 'swap',
-})
-
-const body = localFont({
-  src: '../fonts/public-sans-latin-400-700.woff2',
-  weight: '400 700',
-  style: 'normal',
-  variable: '--font-body',
-  display: 'swap',
-})
-
-// IBM Plex Mono has no variable cut on Google Fonts, so it is three static
-// weights rather than one range.
-const mono = localFont({
-  src: [
-    { path: '../fonts/ibm-plex-mono-latin-400.woff2', weight: '400', style: 'normal' },
-    { path: '../fonts/ibm-plex-mono-latin-500.woff2', weight: '500', style: 'normal' },
-    { path: '../fonts/ibm-plex-mono-latin-600.woff2', weight: '600', style: 'normal' },
-  ],
-  variable: '--font-mono',
+  variable: '--font-sans',
   display: 'swap',
 })
 
@@ -54,12 +36,9 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: 'Ledger',
-    // Not `black-translucent`, which is the one that gets reached for to make a
-    // web app look edge-to-edge: it draws the status bar over the page in white
-    // text, and this app's ground is `--paper`, so in light mode the clock and
-    // the battery would be white on near-white. `default` keeps the page below
-    // the status bar and lets iOS fill that strip from `themeColor`, which
-    // already tracks the two grounds.
+    // Not `black-translucent`, which draws the page under the status bar and
+    // would need every top edge padded by hand. `default` keeps the page below
+    // it and lets iOS fill that strip from `themeColor`, the page's own ground.
     statusBarStyle: 'default',
   },
   // A home-screen launch is not a browser tab: there is no address bar to select
@@ -73,26 +52,24 @@ export const viewport: Viewport = {
   // iOS letterboxes the page inside the safe area and the tab bar floats above
   // the home indicator with a band of background under it.
   viewportFit: 'cover',
-  // Left installable rather than pinned: the chrome around a standalone window
-  // is painted from these, so they follow the page's own two grounds.
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f7f9f5' },
-    { media: '(prefers-color-scheme: dark)', color: '#0f1411' },
-  ],
+  // The app is dark only, so the chrome around a standalone window is painted
+  // from the one ground whatever the system's light or dark setting.
+  themeColor: '#0c0d0d',
+  colorScheme: 'dark',
 }
 
 /**
  * Document, fonts and stylesheet, and deliberately nothing else.
  *
  * The nav rail reports how many transactions there are and whether the ledger
- * reconciles. In a root layout those figures would render on the login page —
- * the one page a stranger can reach — so the shell lives in `(app)/layout.tsx`,
+ * reconciles. In a root layout those figures would render on the login page -
+ * the one page a stranger can reach - so the shell lives in `(app)/layout.tsx`,
  * one level below this, and the login page sits outside it. Route groups do not
  * appear in URLs, so nothing moved as far as the browser is concerned.
  */
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-NZ" className={`${display.variable} ${body.variable} ${mono.variable}`}>
+    <html lang="en-NZ" className={sans.variable}>
       <body>{children}</body>
     </html>
   )

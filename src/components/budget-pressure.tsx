@@ -5,11 +5,11 @@ import type { Pressure } from '../lib/dashboard.ts'
 import { money, moneyWhole } from '../lib/format.ts'
 
 const FILL: Record<string, string> = {
-  over: 'var(--alert)',
-  ahead: 'var(--warn)',
-  'on-track': 'var(--living)',
-  under: 'var(--living)',
-  unused: 'var(--excluded)',
+  over: 'is-over',
+  ahead: 'is-ahead',
+  'on-track': 'is-ok',
+  under: 'is-ok',
+  unused: 'is-unused',
 }
 
 /**
@@ -60,8 +60,8 @@ export function BudgetPressure({
 
               <span className="pressure-track" aria-hidden>
                 <span
-                  className="pressure-fill"
-                  style={{ width: `${used * 100}%`, background: FILL[verdict.tone] }}
+                  className={`pressure-fill ${FILL[verdict.tone]}`}
+                  style={{ width: `${used * 100}%` }}
                 />
                 {partial && expected > 0 && expected < 1 && (
                   <span className="pressure-mark" style={{ left: `${expected * 100}%` }} />

@@ -11,7 +11,7 @@ import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 
 import { calendarDate, nzDate, nzToday } from '../src/lib/time.ts'
-import { dateTime, fullDate, monthShort, shortDate } from '../src/lib/format.ts'
+import { dateTime, fullDate, monthShort, monthYear, shortDate, shortDateTime } from '../src/lib/format.ts'
 
 describe('nzDate', () => {
   test('a morning coffee belongs to the New Zealand day, not the UTC one', () => {
@@ -79,5 +79,15 @@ describe('instants are shown in New Zealand time', () => {
     const shown = dateTime('2026-08-16T21:04:00.000Z')
     assert.match(shown, /17\/08\/2026/)
     assert.match(shown, /9:04/)
+  })
+
+  test('the short form names the day and time without the year', () => {
+    assert.equal(shortDateTime('2026-08-16T21:04:00.000Z'), '17 Aug, 9:04 am')
+  })
+})
+
+describe('month and year', () => {
+  test('names the month a window starts in, with its year', () => {
+    assert.equal(monthYear('2025-11-16'), 'Nov 2025')
   })
 })

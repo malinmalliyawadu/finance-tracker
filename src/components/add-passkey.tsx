@@ -58,9 +58,8 @@ export function AddPasskey() {
 
   return (
     <div className="passkey-add">
-      <div className="toolbar">
-        <div className="field">
-          <label htmlFor="passkey-label">Name it</label>
+      <div className="inline-form">
+        <label htmlFor="passkey-label">Name</label>
           <input
             id="passkey-label"
             name="label"
@@ -75,23 +74,22 @@ export function AddPasskey() {
               }
             }}
           />
-        </div>
 
-        <button type="button" className="btn" onClick={add} disabled={busy || blocker !== null}>
-          {busy ? 'Waiting for the device…' : 'Add a passkey'}
+        <button type="button" className="btn btn-sm" onClick={add} disabled={busy || blocker !== null}>
+          {busy ? 'Waiting for the device…' : 'Add passkey'}
         </button>
       </div>
 
-      {blocker !== null && <p className="note passkey-blocked">{blocker}</p>}
+      {blocker !== null && <p className="form-hint">{blocker}</p>}
 
       {error && (
-        <p className="note signin-error" role="alert">
+        <p className="form-hint is-error" role="alert">
           {error}
         </p>
       )}
 
       {added && (
-        <p className="note" role="status">
+        <p className="form-hint" role="status">
           Added <strong>{added}</strong>. It will be offered next time you sign in.
         </p>
       )}

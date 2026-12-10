@@ -1,5 +1,3 @@
-import Link from 'next/link'
-
 import type { TransactionRow } from '../lib/queries.ts'
 import { money, weekdayDate } from '../lib/format.ts'
 
@@ -23,7 +21,7 @@ export function RecentActivity({
   today: string | null
 }) {
   if (rows.length === 0) {
-    return <p className="note">Nothing has come through yet.</p>
+    return <p className="quiet-state">Nothing has come through yet.</p>
   }
 
   const days = new Map<string, TransactionRow[]>()
@@ -73,10 +71,6 @@ export function RecentActivity({
           </ul>
         </div>
       ))}
-
-      <Link href="/transactions" className="feed-more">
-        Every transaction
-      </Link>
     </div>
   )
 }

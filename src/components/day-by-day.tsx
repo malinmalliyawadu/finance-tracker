@@ -20,7 +20,11 @@ export function DayByDay({
   partial: boolean
   periodStart: string
 }) {
-  const notes = dayNotesFor(tape, partial)
+  // The last note explains the typical day and the scale. The chart already
+  // labels both (the dashed typical line, and the figure over any day cut off)
+  // and the section's info mark says why the scale stops where it does, so on
+  // screen it would only be said twice.
+  const notes = dayNotesFor(tape, partial).slice(0, -1)
   const { noSpend, clipped, days } = tape
 
   return (

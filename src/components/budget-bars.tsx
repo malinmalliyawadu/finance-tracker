@@ -17,11 +17,11 @@ import { Tooltip } from './tooltip.tsx'
  */
 
 const FILL: Record<string, string> = {
-  over: 'var(--alert)',
-  ahead: 'var(--warn)',
-  'on-track': 'var(--living)',
-  under: 'var(--living)',
-  unused: 'var(--excluded)',
+  over: 'is-over',
+  ahead: 'is-ahead',
+  'on-track': 'is-ok',
+  under: 'is-ok',
+  unused: 'is-unused',
 }
 
 export function BudgetBars({
@@ -35,7 +35,7 @@ export function BudgetBars({
   partial: boolean
 }) {
   return (
-    <div>
+    <div className="cats">
       {lines.map((line) => {
         const budget = line.budget ?? 0
         const verdict = verdictFor(
@@ -57,12 +57,8 @@ export function BudgetBars({
 
             <span className="cat-track">
               <span
-                className="cat-fill"
-                style={{
-                  width: `${usedShare(line.spent, budget) * 100}%`,
-                  background: FILL[verdict.tone],
-                  opacity: 0.85,
-                }}
+                className={`cat-fill ${FILL[verdict.tone]}`}
+                style={{ width: `${usedShare(line.spent, budget) * 100}%` }}
               />
               {partial && budget > 0 && (
                 <Tooltip

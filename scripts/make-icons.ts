@@ -2,16 +2,15 @@
  * Draws the home-screen icons into `public/icons`.
  *
  * The icons are committed, so this only needs running when the mark or the
- * palette changes — the same arrangement as `src/fonts`, and for the same
+ * palette changes - the same arrangement as `src/fonts`, and for the same
  * reason: a production build should not depend on anything it has to generate.
  *
  *   node scripts/make-icons.ts
  *
- * Everything here is stdlib. An icon this simple is a few filled shapes, and a
+ * Everything here is stdlib. An icon this simple is two stroked curves, and a
  * PNG is a header plus one deflate stream, so a rasteriser and an image library
- * would both be dependencies bought for one afternoon's work. Shapes are drawn
- * with signed-distance functions and sampled at 4x, which is what keeps the
- * curves smooth at 180px and the bars crisp at 48.
+ * would both be dependencies bought for one afternoon's work. The strokes are
+ * drawn from a distance field, which is what keeps them smooth at every size.
  */
 
 import { deflateSync } from 'node:zlib'
@@ -22,51 +21,81 @@ import { fileURLToPath } from 'node:url'
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'icons')
 
 type RGB = [number, number, number]
+type Point = [number, number]
 
-/** --ink, from globals.css. */
-const INK: RGB = [0x17, 0x21, 0x1c]
+/** --terrain-2, from globals.css: the tile the mark sits on. */
+const GROUND: RGB = [0x17, 0x35, 0x28]
+
+/** --mint. */
+const MINT: RGB = [0x9b, 0xe3, 0xc0]
 
 /**
- * The sieve, which is the app's whole argument: money arrives as one wide bar,
- * loses the parts that only look like spending, and what survives is the pale
- * stub at the bottom. Widths are fractions of the mark, which is itself a
- * fraction of the canvas — so the same code draws the padded maskable variant.
+ * The mark from `src/components/icons.tsx`: two contour lines climbing left to
+ * right, the nearer one solid and the further one faded. Each is a run of
+ * cubic Béziers in the SVG's 24-unit space, written as absolute points so the
+ * two drawings can be checked against each other by eye.
  */
-const BARS: { width: number; colour: RGB }[] = [
-  { width: 1, colour: [0x2e, 0x7d, 0x5b] }, // --living: the gross figure
-  { width: 0.68, colour: [0x4f, 0xb0, 0x83] }, // dark mode's --living, a step lighter
-  { width: 0.36, colour: [0xf7, 0xf9, 0xf5] }, // --paper: what is left, and the only pale thing
+const LINES: { curves: Point[][]; width: number; opacity: number }[] = [
+  {
+    width: 1.8,
+    opacity: 1,
+    curves: [
+      [[4, 18], [7, 17.6], [8.4, 15], [10.4, 12.7]],
+      [[10.4, 12.7], [12.2, 10.7], [13.7, 10.4], [15.1, 11.8]],
+      [[15.1, 11.8], [16.4, 13.1], [17.5, 13], [20, 9]],
+    ],
+  },
+  {
+    width: 1.4,
+    opacity: 0.45,
+    curves: [
+      [[4, 20.5], [7.4, 20.2], [9, 18.1], [11.2, 16.1]],
+      [[11.2, 16.1], [13.2, 14.3], [14.8, 14.2], [16.4, 15.3]],
+      [[16.4, 15.3], [17.6, 16.1], [18.7, 15.9], [20, 14]],
+    ],
+  },
 ]
+
+/** The lines span x 4 to 20 and y 9 to 20.5; this is the middle of that. */
+const CENTRE: Point = [12, 14.75]
+const SPAN = 16
 
 function icon(size: number, markScale: number): Buffer {
   const px = new Uint8Array(size * size * 4)
-  const ss = 4 // 4x4 samples per pixel
-  const mark = size * markScale
-  const x0 = (size - mark) / 2
+  const unit = (size * markScale) / SPAN
+  const toCanvas = ([x, y]: Point): Point => [
+    size / 2 + (x - CENTRE[0]) * unit,
+    size / 2 + (y - CENTRE[1]) * unit,
+  ]
 
-  // Three bars and the gaps between them, as fractions of the mark's height.
-  const barH = mark * 0.2
-  const gap = mark * 0.1
-  const totalH = barH * 3 + gap * 2
-  const y0 = (size - totalH) / 2
+  // Each curve flattened into short straight segments, in canvas pixels. At
+  // 32 segments a curve the error is far under a pixel even at 512.
+  const strokes = LINES.map((line) => ({
+    half: (line.width * unit) / 2,
+    opacity: line.opacity,
+    segments: line.curves.flatMap((curve) => flatten(curve.map(toCanvas) as Point[], 32)),
+  }))
 
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       // Ground is opaque everywhere: iOS masks the apple-touch-icon itself and
       // the maskable variant is cropped by the launcher, so a transparent
       // corner would only ever show as a hole.
-      let [r, g, b] = INK
+      let [r, g, b] = GROUND
+      const cx = x + 0.5
+      const cy = y + 0.5
 
-      for (const [i, bar] of BARS.entries()) {
-        const w = mark * bar.width
-        const bx = x0 + (mark - w) / 2
-        const by = y0 + i * (barH + gap)
-        const cov = coverage(x, y, bx, by, w, barH, barH / 2, ss)
+      // Further line first, so the nearer one paints over where they meet.
+      for (const stroke of [...strokes].reverse()) {
+        let d = Infinity
+        for (const [a, c] of stroke.segments) d = Math.min(d, distance(cx, cy, a, c))
+        // Coverage from the distance field: a pixel-wide ramp at the edge,
+        // which is the antialiasing, with no supersampling needed.
+        const cov = Math.min(Math.max(stroke.half - d + 0.5, 0), 1) * stroke.opacity
         if (cov > 0) {
-          const [br, bg, bb] = bar.colour
-          r = Math.round(r + (br - r) * cov)
-          g = Math.round(g + (bg - g) * cov)
-          b = Math.round(b + (bb - b) * cov)
+          r = Math.round(r + (MINT[0] - r) * cov)
+          g = Math.round(g + (MINT[1] - g) * cov)
+          b = Math.round(b + (MINT[2] - b) * cov)
         }
       }
 
@@ -81,47 +110,26 @@ function icon(size: number, markScale: number): Buffer {
   return png(size, size, px)
 }
 
-/** How much of pixel (x, y) falls inside the rounded rect, by supersampling. */
-function coverage(
-  x: number,
-  y: number,
-  rx: number,
-  ry: number,
-  w: number,
-  h: number,
-  radius: number,
-  ss: number,
-): number {
-  let hits = 0
-  for (let sy = 0; sy < ss; sy++) {
-    for (let sx = 0; sx < ss; sx++) {
-      const px = x + (sx + 0.5) / ss
-      const py = y + (sy + 0.5) / ss
-      if (inRoundedRect(px, py, rx, ry, w, h, radius)) hits++
-    }
+function flatten([p0, p1, p2, p3]: Point[], steps: number): [Point, Point][] {
+  const at = (t: number): Point => {
+    const u = 1 - t
+    return [
+      u * u * u * p0![0] + 3 * u * u * t * p1![0] + 3 * u * t * t * p2![0] + t * t * t * p3![0],
+      u * u * u * p0![1] + 3 * u * u * t * p1![1] + 3 * u * t * t * p2![1] + t * t * t * p3![1],
+    ]
   }
-  return hits / (ss * ss)
+  const out: [Point, Point][] = []
+  for (let i = 0; i < steps; i++) out.push([at(i / steps), at((i + 1) / steps)])
+  return out
 }
 
-function inRoundedRect(
-  px: number,
-  py: number,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  radius: number,
-): boolean {
-  const r = Math.min(radius, w / 2, h / 2)
-  // The usual rounded-box distance field. Fold the point into one quadrant and
-  // measure against the rect shrunk by the corner radius: `outside` is the
-  // distance out from that inner rect, the `min` term is how far in a point
-  // sits when it is inside it, and subtracting r inflates the whole thing back
-  // out to the real edge. Negative is inside.
-  const dx = Math.abs(px - (x + w / 2)) - (w / 2 - r)
-  const dy = Math.abs(py - (y + h / 2)) - (h / 2 - r)
-  const outside = Math.hypot(Math.max(dx, 0), Math.max(dy, 0))
-  return outside + Math.min(Math.max(dx, dy), 0) - r <= 0
+/** Distance from (px, py) to the segment a-b. Round caps come for free. */
+function distance(px: number, py: number, [ax, ay]: Point, [bx, by]: Point): number {
+  const dx = bx - ax
+  const dy = by - ay
+  const len = dx * dx + dy * dy
+  const t = len === 0 ? 0 : Math.min(Math.max(((px - ax) * dx + (py - ay) * dy) / len, 0), 1)
+  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy))
 }
 
 /* ------------------------------------------------------------------ png -- */

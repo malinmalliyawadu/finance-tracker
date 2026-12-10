@@ -228,21 +228,32 @@ spending and none of the surprises is the usual way one turns out to be wrong.
 See [docs/schema.md](docs/schema.md) for why the table is versioned rather than
 written per period.
 
-## The dashboard
+## The pages
 
-The front page opens on one figure - what the budget has left - and the sentence
-that reads it, beside the period drawn as its days. Then what came in, what was
-spent and what was put away, each measured against the same point in previous
-periods. Then a short list of what is worth saying about the period, and only
-then the detail: the budgets running past their pace, what has come through in
-the last few days, and every period as what went out against what came in.
+Six pages, in the order a weekly review reads them:
 
-The day tape is deliberate. A running total answers "how much" and hides "when",
-and thirty even days and one expensive Saturday are not the same month. Days
-that have happened are solid columns of what they cost; days still to come are
-hollow ones at whatever the budget leaves per remaining day, drawn at the same
-scale, so "can I keep doing what I have been doing" is answered by looking
-rather than by dividing.
+- **Overview** answers "am I getting ahead?". It opens on one figure - how far
+  income has run ahead of living costs since the first period on record - over a
+  contour chart of that running total, a terrain that climbs with every period
+  that left money over and drops with every one that did not. Under it, the
+  selected period: what came in, split into what was lived on, put away and left
+  over; what needs a look; the budget at a glance; where the money went; and the
+  latest activity.
+- **Spending** is the detail behind living costs: the period as its days, every
+  category, what was set aside as not spending, and the large purchases.
+- **Budget**, **Recurring**, **Transactions** and **Accounts** are what they say.
+
+A period switcher in the top bar moves every page through time together, and
+Cmd/Ctrl+K opens a command menu that jumps to any page or searches the ledger.
+The explanations of how each chart is drawn sit behind an info mark beside its
+heading rather than in a paragraph above it: true, read once, and in the way
+every time after.
+
+The day tape on Spending is deliberate. A running total answers "how much" and
+hides "when", and thirty even days and one expensive Saturday are not the same
+month. Days that happened are columns of what they cost, days that cost nothing
+hang a mark below the baseline, and the part of the period still to come is
+shaded once rather than drawn as columns of money not yet spent.
 
 Comparing against the same day of prior periods matters most for income, not
 least. Pay arrives in one or two lumps near the end of a period, so on day
@@ -272,11 +283,11 @@ The app is meant to be installed to a home screen, so it ships a manifest, a
 set of icons and a `standalone` display mode: launched from the tile it opens
 without browser chrome, under its own name, on its own theme colour.
 
-Below 760px the nav rail stops being a rail. Its seven links used to become a
-row that scrolled sideways, which hid the last two behind an edge with nothing
-to say they were there — so the five links worth having under a thumb move to a
-fixed tab bar at the bottom of the screen, and Large purchases, Accounts and
-sign-out become icons in the top bar. Both navs read from one list in
+Below 760px the nav rail stops being a rail. A row of links that scrolled
+sideways would hide the last few behind an edge with nothing to say they were
+there - so the five sections worth having under a thumb move to a fixed tab bar
+at the bottom of the screen, and search, Accounts and sign-out become icons in
+the top bar. Both navs read from one list in
 `src/components/rail.tsx`; there is nothing to keep in sync.
 
 The rest is the usual phone tax, and each piece is commented where it lives:
