@@ -67,23 +67,21 @@ export function BudgetEditor({
         })}
       </div>
 
-      <div className="toolbar" style={{ marginTop: 16 }}>
-        <button className="btn" type="submit">
+      <div className="form-actions">
+        <button className="btn btn-primary" type="submit">
           Save budget
         </button>
         {fillable.length > 0 && (
-          <button className="btn btn-quiet" type="submit" formAction={seedBudgetFromAverages}>
+          <button className="btn btn-ghost" type="submit" formAction={seedBudgetFromAverages}>
             Fill {fillable.length} blank {fillable.length === 1 ? 'category' : 'categories'} from my
             averages
           </button>
         )}
+        <p className="form-hint">
+          Applies from {periodLabel(periodStart, periodEnd)} onwards. Leave a box blank to leave
+          that category out.
+        </p>
       </div>
-
-      <p className="note" style={{ marginTop: 10 }}>
-        Applies from {periodLabel(periodStart, periodEnd)} onwards, and to every period after it
-        until it is changed again. Earlier periods keep the figures they were judged against at the
-        time. Leave a category blank to leave it out of the budget entirely.
-      </p>
     </form>
   )
 }

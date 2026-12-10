@@ -49,7 +49,7 @@ export function SignIn({ next, hasPasskeys }: { next: string; hasPasskeys: boole
       <div className="signin-passkey">
         <button
           type="button"
-          className="btn signin-btn"
+          className="btn btn-primary signin-btn"
           onClick={usePasskey}
           disabled={busy || blocker !== null}
         >
@@ -57,15 +57,15 @@ export function SignIn({ next, hasPasskeys }: { next: string; hasPasskeys: boole
         </button>
 
         {blocker !== null ? (
-          <p className="note">{blocker}</p>
+          <p className="form-hint">{blocker}</p>
         ) : hasPasskeys ? null : (
-          <p className="note">
-            No passkeys are registered yet. Sign in with the password, then add one from Accounts.
+          <p className="form-hint">
+            No passkeys yet. Sign in with the password, then add one from Accounts.
           </p>
         )}
 
         {passkeyError && (
-          <p className="note signin-error" role="alert">
+          <p className="form-hint is-error" role="alert">
             {passkeyError}
           </p>
         )}
@@ -93,7 +93,7 @@ export function SignIn({ next, hasPasskeys }: { next: string; hasPasskeys: boole
         {/* Quiet only when a passkey is actually on offer. With none registered
             the password is not the fallback, it is the way in. */}
         <button
-          className={`btn signin-btn${hasPasskeys ? ' btn-quiet' : ''}`}
+          className={`btn signin-btn${hasPasskeys ? '' : ' btn-primary'}`}
           type="submit"
           disabled={submitting}
         >
@@ -101,7 +101,7 @@ export function SignIn({ next, hasPasskeys }: { next: string; hasPasskeys: boole
         </button>
 
         {state.error && (
-          <p className="note signin-error" role="alert">
+          <p className="form-hint is-error" role="alert">
             {state.error}
           </p>
         )}

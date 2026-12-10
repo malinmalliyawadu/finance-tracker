@@ -1,9 +1,7 @@
-The three font families in this directory are all licensed under the SIL Open
-Font License, Version 1.1, under these copyright notices:
+The font in this directory is licensed under the SIL Open Font License,
+Version 1.1, under this copyright notice:
 
-Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)
-Copyright 2015 The Public Sans Project Authors (https://github.com/uswds/public-sans)
-Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"
+Copyright 2018 The Manrope Project Authors (https://github.com/sharanda/manrope)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

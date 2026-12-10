@@ -810,7 +810,7 @@ export function insightsFor(reading: Reading): Insight[] {
       detail: `${moneyWhole(biggest.amount)} at ${biggest.name} on ${shortDate(biggest.date)}${
         biggest.category ? `, more than ${biggest.category} usually costs in a whole period` : ''
       }.`,
-      href: '/large',
+      href: '/spending#large',
     })
   }
 

@@ -1,13 +1,18 @@
+import Link from 'next/link'
+
 import { DeletedTransactions } from '../../../components/deleted-transactions.tsx'
-import { PeriodPicker } from '../../../components/period-picker.tsx'
+import { Icon } from '../../../components/icons.tsx'
+import { PageHeader } from '../../../components/page-header.tsx'
+import { PeriodSwitch } from '../../../components/period-switch.tsx'
 import { TransactionsTable } from '../../../components/transactions-table.tsx'
 import {
   getCategories,
   getDeletedTransactions,
+  getHealth,
   getPeriods,
   getTransactions,
 } from '../../../lib/queries.ts'
-import { money } from '../../../lib/format.ts'
+import { money, plural } from '../../../lib/format.ts'
 
 export const dynamic = 'force-dynamic'
 
@@ -23,100 +28,157 @@ export default async function TransactionsPage({
   }>
 }) {
   const params = await searchParams
+  const deletedView = params.deleted === '1'
+  const unmatchedView = params.unmatched === '1'
+
+  const [periods, categories, health] = await Promise.all([getPeriods(), getCategories(), getHealth()])
+  const selected = params.period && params.period !== 'all' ? params.period : null
+
+  const tabs = (
+    <nav className="seg" aria-label="Which transactions">
+      <Link
+        href={selected ? `/transactions?period=${selected}` : '/transactions'}
+        className="seg-item"
+        aria-current={!deletedView && !unmatchedView ? 'page' : undefined}
+      >
+        All
+      </Link>
+      <Link
+        href={`/transactions?unmatched=1${selected ? `&period=${selected}` : ''}`}
+        className="seg-item"
+        aria-current={unmatchedView ? 'page' : undefined}
+      >
+        Uncategorised
+        {health.unmatched > 0 && <span className="seg-count">{health.unmatched}</span>}
+      </Link>
+      <Link
+        href="/transactions?deleted=1"
+        className="seg-item"
+        aria-current={deletedView ? 'page' : undefined}
+      >
+        Deleted
+      </Link>
+    </nav>
+  )
 
   // The deleted list is its own page in all but URL: the rows are outside the
   // ledger, so periods, categories and totals mean nothing for them.
-  if (params.deleted === '1') {
+  if (deletedView) {
     const deleted = await getDeletedTransactions()
     return (
       <>
-        <div className="page-head">
-          <div>
-            <h1>Deleted transactions</h1>
-            <p>
-              Rows removed by hand. They stay out of every total and survive every sync and
-              re-import until put back.
-            </p>
-          </div>
-          <a className="btn btn-quiet" href="/transactions">
-            ← Back to transactions
-          </a>
-        </div>
-
-        <DeletedTransactions rows={deleted} />
+        <PageHeader
+          title="Transactions"
+          about="Deleted rows stay out of every total and survive every sync until put back."
+        />
+        <div className="toolbar">{tabs}</div>
+        <section className="card card-table">
+          <DeletedTransactions rows={deleted} />
+        </section>
       </>
     )
   }
 
-  const periods = await getPeriods()
-  const selected =
-    params.period === undefined
-      ? null
-      : params.period === 'all'
-        ? null
-        : params.period
-
-  const [rows, categories] = await Promise.all([
-    getTransactions({
-      periodStart: selected,
-      categoryId: params.category ?? null,
-      search: params.q ?? null,
-      onlyUnmatched: params.unmatched === '1',
-      limit: 400,
-    }),
-    getCategories(),
-  ])
+  const rows = await getTransactions({
+    periodStart: selected,
+    categoryId: params.category ?? null,
+    search: params.q ?? null,
+    onlyUnmatched: unmatchedView,
+    limit: 400,
+  })
 
   const activeCategory = categories.find((c) => c.id === params.category)
   const total = rows.filter((r) => r.countsAsSpend).reduce((sum, r) => sum + Math.abs(r.amount), 0)
+  // Uncategorised rows count as nothing until they are given a category, so a
+  // spending total for that view is always $0 and says nothing. What they add
+  // up to is the figure worth seeing there.
+  const pending = rows.reduce((sum, r) => sum + Math.abs(r.amount), 0)
+  const clearCategory = new URLSearchParams()
+  if (selected) clearCategory.set('period', selected)
+  if (params.q) clearCategory.set('q', params.q)
+  if (unmatchedView) clearCategory.set('unmatched', '1')
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <h1>Transactions</h1>
-          <p>
-            Change a category here and it is written as an override — it beats the rules and
-            survives every recompute. Edited rows offer “back to the rules” to drop the override
-            again. The × on a row deletes it: it leaves every total, and can be put back from the
-            Deleted list.
-          </p>
-        </div>
-        <PeriodPicker periods={periods} selected={selected} basePath="/transactions" allowAll />
+      <PageHeader
+        title="Transactions"
+        about={
+          <>
+            Change a category and it is written as an override: it beats the rules and survives
+            every recompute. Edited rows offer &ldquo;back to the rules&rdquo; to drop it again.
+            Deleting a row takes it out of every total; put it back from Deleted.
+          </>
+        }
+      >
+        <PeriodSwitch
+          periods={periods}
+          selected={selected}
+          basePath="/transactions"
+          allowAll
+          keep={{ category: params.category, q: params.q, unmatched: params.unmatched }}
+        />
+      </PageHeader>
+
+      <div className="toolbar">
+        {tabs}
+
+        <form className="search" role="search">
+          {selected && <input type="hidden" name="period" value={selected} />}
+          {params.category && <input type="hidden" name="category" value={params.category} />}
+          {unmatchedView && <input type="hidden" name="unmatched" value="1" />}
+          <Icon name="search" size={16} />
+          <input
+            name="q"
+            defaultValue={params.q ?? ''}
+            placeholder="Search merchant or descriptor"
+            aria-label="Search transactions"
+          />
+          {params.q && (
+            <Link
+              href={`/transactions?${new URLSearchParams(
+                Object.entries({
+                  period: selected ?? undefined,
+                  category: params.category,
+                  unmatched: params.unmatched,
+                }).filter((entry): entry is [string, string] => Boolean(entry[1])),
+              ).toString()}`}
+              className="search-clear"
+              aria-label="Clear search"
+            >
+              <Icon name="close" size={14} />
+            </Link>
+          )}
+        </form>
+
+        {activeCategory && (
+          <Link
+            href={`/transactions${clearCategory.size ? `?${clearCategory}` : ''}`}
+            className="chip"
+            aria-label={`Remove the ${activeCategory.name} filter`}
+          >
+            {activeCategory.name}
+            <Icon name="close" size={12} />
+          </Link>
+        )}
+
+        <p className="toolbar-meta">
+          {plural(rows.length, 'row')}
+          {rows.length === 400 ? ' (the newest 400)' : ''} ·{' '}
+          {unmatchedView ? (
+            <>
+              <span className="num">{money(pending)}</span> not yet counted
+            </>
+          ) : (
+            <>
+              <span className="num">{money(total)}</span> of spending
+            </>
+          )}
+        </p>
       </div>
 
-      <form className="toolbar">
-        {selected && <input type="hidden" name="period" value={selected} />}
-        {params.category && <input type="hidden" name="category" value={params.category} />}
-        <div className="field">
-          <label htmlFor="q">Search</label>
-          <input id="q" name="q" defaultValue={params.q ?? ''} placeholder="Merchant or descriptor" />
-        </div>
-        <button className="btn" type="submit">
-          Search
-        </button>
-        {(params.q || params.category || params.unmatched) && (
-          <a className="btn btn-quiet" href="/transactions">
-            Clear
-          </a>
-        )}
-        <a
-          className="btn btn-quiet"
-          href={`/transactions?unmatched=1${selected ? `&period=${selected}` : ''}`}
-        >
-          Uncategorised only
-        </a>
-        <a className="btn btn-quiet" href="/transactions?deleted=1">
-          Deleted
-        </a>
-
-        <span className="note" style={{ marginLeft: 'auto' }}>
-          {rows.length} shown{activeCategory ? ` in ${activeCategory.name}` : ''} ·{' '}
-          {money(total)} of spending among them
-        </span>
-      </form>
-
-      <TransactionsTable rows={rows} categories={categories} />
+      <section className="card card-table">
+        <TransactionsTable rows={rows} categories={categories} flush />
+      </section>
     </>
   )
 }

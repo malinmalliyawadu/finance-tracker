@@ -6,6 +6,7 @@ import { useOptimistic, useTransition } from 'react'
 import { deleteTransaction, recategorise } from '../app/actions.ts'
 import type { TransactionRow } from '../lib/queries.ts'
 import { fullDate, money, shortDate, toDate } from '../lib/format.ts'
+import { Icon } from './icons.tsx'
 import { Tooltip } from './tooltip.tsx'
 
 type Category = { id: string; name: string; kind: 'expense' | 'income'; isConsumption: boolean }
@@ -21,16 +22,19 @@ export function TransactionsTable({
   rows,
   categories,
   showAccount = true,
+  flush = false,
 }: {
   rows: TransactionRow[]
   categories: Category[]
   showAccount?: boolean
+  /** Inside a card, where the card already draws the frame. */
+  flush?: boolean
 }) {
   if (rows.length === 0) {
     return (
       <div className="empty">
         <strong>No transactions match</strong>
-        Try a different period, category or search term.
+        <span>Try a different period, category or search term.</span>
       </div>
     )
   }
@@ -41,8 +45,8 @@ export function TransactionsTable({
   const showYear = years.size > 1
 
   return (
-    <div className="table-wrap">
-      <table>
+    <div className={flush ? 'table-wrap is-flush' : 'table-wrap'}>
+      <table className="ledger is-stacking">
         <thead>
           <tr>
             <th style={{ width: showYear ? 104 : 76 }}>Date</th>
@@ -107,12 +111,10 @@ function Row({
   const name = row.merchant ?? row.description
 
   return (
-    <tr style={pending ? { opacity: 0.5 } : undefined}>
-      <td className="col-num" style={{ textAlign: 'left', fontSize: 12, color: 'var(--ink-muted)' }}>
-        {showYear ? fullDate(row.date) : shortDate(row.date)}
-      </td>
+    <tr className={pending ? 'is-pending' : undefined}>
+      <td className="col-date cell-sub">{showYear ? fullDate(row.date) : shortDate(row.date)}</td>
 
-      <td>
+      <td className="cell-main">
         <span className="desc">
           <strong>{row.merchant ?? row.description}</strong>
           {/* Only show the raw descriptor when it actually says something the
@@ -124,12 +126,10 @@ function Row({
       </td>
 
       {showAccount && (
-        <td className="col-account" style={{ color: 'var(--ink-muted)', fontSize: 12 }}>
-          {row.account}
-        </td>
+        <td className="col-account cell-sub cell-phone-hide">{row.account}</td>
       )}
 
-      <td>
+      <td className="cell-sub cell-fill">
         {/* Deliberately not a form. React resets an uncontrolled form after a
             form action runs, which put the select back to the verdict it was
             mounted with while the write had already landed — the value only
@@ -186,22 +186,17 @@ function Row({
         {/* The select already names the verdict, so the only thing left worth
             marking is that a human, not a rule, chose it. */}
         {row.classifiedBy === 'override' && (
-          <span className="tag tag-ghost" style={{ marginLeft: 4 }}>
-            edited
-          </span>
+          <span className="tag tag-ghost">edited</span>
         )}
       </td>
 
-      <td className="col-amount">
-        <span
-          className={row.amount > 0 ? 'amount-in' : 'amount-out'}
-          style={excluded ? { color: 'var(--ink-faint)' } : undefined}
-        >
+      <td className="col-amount cell-amount">
+        <span className={excluded ? 'amount-muted' : row.amount > 0 ? 'amount-in' : 'amount-out'}>
           {money(row.amount)}
         </span>
       </td>
 
-      <td className="col-actions">
+      <td className="col-actions cell-action">
         {/* A tombstone rather than a delete, so this is reversible from the
             Deleted list - but the row does vanish from every total at once,
             which is worth a question first. */}
@@ -221,7 +216,7 @@ function Row({
             })
           }}
         >
-          ×
+          <Icon name="close" size={14} />
         </button>
         </Tooltip>
       </td>

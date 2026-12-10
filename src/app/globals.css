@@ -1,96 +1,60 @@
 /*
- * Palette source: New Zealand banknotes. The $20 green carries living costs
- * because it is the everyday note; the $50 purple carries loan and investing;
- * the $10 blue carries income; the $100 crimson carries anything that needs a
- * decision. Excluded money is drained of colour on purpose — the app's whole
- * argument is which money counts, so that distinction gets the strongest
- * treatment in the system.
+ * Ledger, dark only.
+ *
+ * The page is a survey sheet at night: a near-black ground, panels a step up
+ * from it, and hairlines rather than shadows to separate them. Colour is
+ * reserved for meaning, and each hue means one thing everywhere:
+ *
+ *   mint   ahead, kept, left over, the selected thing
+ *   sky    money coming in
+ *   amber  attention: over a limit, ahead of pace, behind, short
+ *   coral  errors only: the books do not reconcile, a sync failed
+ *
+ * Money that is gone (living costs) is a quiet sage grey, money kept is green,
+ * and the greens deepen into the terrain of the contour chart on the Overview,
+ * which is the one place the page is allowed to be beautiful on purpose.
  */
 
 :root {
-  /* ground */
-  --paper: #f7f9f5;
-  --surface: #ffffff;
-  --surface-sunk: #f1f4ee;
-  --line: #dfe5d9;
-  --line-strong: #c3cdba;
+  color-scheme: dark;
 
-  /* ink */
-  --ink: #17211c;
-  --ink-muted: #5c6a60;
-  /* Dark enough to be read, not just seen. The old #8b978e managed 2.7:1 on
-     the sunk surface - under half of what AA asks for body text - and it
-     carries the axis labels, the meta rows and every "of $X" under a figure,
-     which is a lot of the page's actual information to leave at the edge of
-     legibility. Checked against the darkest of the light surfaces, so it
-     clears 4.5:1 on all three. */
-  --ink-faint: #68716a;
+  --ground: #0c0d0d;
+  --surface: #121413;
+  --surface-2: #171a19;
+  --surface-3: #1e2220;
+  --hairline: #1f2221;
+  --hairline-strong: #2b302d;
+  --hairline-hover: #3a403c;
 
-  /* semantic, from the notes */
-  --living: #2e7d5b;
-  --living-soft: #d9ece2;
-  /* The green dark enough to be read ON --living-soft. The plain --living
-     manages only 4.1:1 against it, which fails AA on the one nav item that
-     is always in this state. */
-  --living-ink: #2b7455;
-  --income: #2563a8;
-  --income-soft: #d8e5f4;
-  --capital: #6b4e9e;
-  --capital-soft: #e4dcf2;
-  --alert: #b03a48;
-  --alert-soft: #f6dcdf;
-  --warn: #b5722a;
-  --warn-soft: #f7e6d2;
+  --ink: #ecefed;
+  --ink-2: #bcc3bf;
+  --muted: #8f9692;
+  --faint: #7b827e;
 
-  /* money that does not count */
-  --excluded: #97a29a;
-  --excluded-soft: #e7ebe5;
+  --mint: #9be3c0;
+  --mint-hover: #b6edd2;
+  --sky: #6fb6ff;
+  --amber: #f0b45a;
+  --coral: #ff8f80;
 
-  --radius: 6px;
-  --radius-lg: 10px;
-  --shadow: 0 1px 2px rgb(23 33 28 / 0.05), 0 4px 12px rgb(23 33 28 / 0.04);
+  --spent: #6f7d76;
+  --put: #3f8f6e;
 
-  --step: 4px;
-  --gutter: clamp(16px, 3vw, 32px);
+  --terrain-1: #132a20;
+  --terrain-2: #173528;
+  --terrain-3: #1b4031;
+  --terrain-4: #1f4a39;
+  --terrain-5: #22513f;
 
-  color-scheme: light;
+  --r-sm: 6px;
+  --r: 8px;
+  --r-lg: 12px;
+
+  --rail-w: 224px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #0f1411;
-    --surface: #161c18;
-    --surface-sunk: #121815;
-    --line: #26302a;
-    --line-strong: #3a4740;
-
-    --ink: #e7ede8;
-    --ink-muted: #9aa79f;
-    /* Same floor from the other side: checked against --surface, the
-       lightest of the dark grounds, where contrast is tightest. */
-    --ink-faint: #76867d;
-
-    --living: #4fb083;
-    --living-soft: #1b3a2c;
-    /* Already 4.7:1 on the dark --living-soft, so it needs no darkening. */
-    --living-ink: #4fb083;
-    --income: #5b9ede;
-    --income-soft: #16293d;
-    --capital: #a58ada;
-    --capital-soft: #2a2140;
-    --alert: #e0707d;
-    --alert-soft: #3a1f24;
-    --warn: #d99b4f;
-    --warn-soft: #35281a;
-
-    --excluded: #6f7c74;
-    --excluded-soft: #1d2521;
-
-    --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 14px rgb(0 0 0 / 0.25);
-
-    color-scheme: dark;
-  }
-}
+/* ---------------------------------------------------------------- base -- */
 
 *,
 *::before,
@@ -98,73 +62,134 @@
   box-sizing: border-box;
 }
 
-* {
-  margin: 0;
-}
-
 html {
   -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scrollbar-color: #2a2f2c var(--ground);
+  scrollbar-gutter: stable;
 }
 
 body {
-  background: var(--paper);
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--ground);
   color: var(--ink);
-  font-family: var(--font-body), system-ui, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
   font-size: 14px;
   line-height: 1.5;
+  /* Every figure lines up with the one above it. Manrope's tabular digits are
+     close enough to its proportional ones that prose does not suffer. */
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
+  -moz-osx-font-smoothing: grayscale;
+  caret-color: var(--mint);
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+figure {
+  margin: 0;
 }
 
 h1,
 h2,
 h3 {
-  font-family: var(--font-display), var(--font-body), system-ui, sans-serif;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
 }
 
 a {
   color: inherit;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
 }
 
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
   color: inherit;
 }
 
+button {
+  cursor: pointer;
+}
+
+code {
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 0.92em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--surface-3);
+  color: var(--ink-2);
+}
+
+kbd {
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  padding: 0 5px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 4px;
+  color: var(--faint);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--mint) 28%, transparent);
+  color: var(--ink);
+}
+
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #262a28;
+  border: 3px solid var(--ground);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #323734;
+}
+
+::placeholder {
+  color: var(--faint);
+  opacity: 1;
+}
+
 /* Safari paints a grey block over anything tappable for the length of the tap.
-   On a page of small controls it reads as a rendering fault; every control here
-   already has a :hover and an [aria-current] state to say the same thing. */
+   Every control here already has hover and current states that say the same. */
 a,
 button,
-select {
+select,
+summary {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* iOS zooms the whole page in when a text field smaller than 16px takes focus,
-   and does not zoom back out afterwards — so one tap on the transactions search
-   leaves every page scaled up until you pinch it back by hand. 16px is the
-   threshold, not a design choice; above the phone breakpoint the fields go back
-   to matching the body. */
-@media (max-width: 760px) {
-  input[type='text'],
-  input[type='search'],
-  input[type='password'],
-  input[type='number'],
-  input:not([type]),
-  textarea {
-    font-size: 16px;
-  }
-}
-
 :focus-visible {
-  outline: 2px solid var(--income);
+  outline: 2px solid color-mix(in srgb, var(--mint) 70%, transparent);
   outline-offset: 2px;
-  border-radius: 3px;
+  border-radius: 4px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -177,68 +202,121 @@ select {
   }
 }
 
-/* Every currency figure is mono and tabular so columns line up down a ledger. */
-.num {
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
-.eyebrow {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.is-up {
+  color: var(--mint);
+}
+
+.is-down {
+  color: var(--amber);
+}
+
+.is-warn {
+  color: var(--amber);
+}
+
+.amount-in {
+  color: var(--sky);
+}
+
+.amount-out {
+  color: var(--ink);
+}
+
+.amount-muted {
+  color: var(--faint);
 }
 
 /* ---------------------------------------------------------------- shell -- */
 
 .shell {
   display: grid;
-  grid-template-columns: 232px minmax(0, 1fr);
-  /* dvh, not vh: on iOS `100vh` is the height the viewport has with the browser
-     chrome retracted, so at rest every page is a chrome's-worth taller than the
-     screen and the document scrolls when it has nothing to scroll. */
+  grid-template-columns: var(--rail-w) minmax(0, 1fr);
   min-height: 100dvh;
 }
+
+.main {
+  min-width: 0;
+}
+
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 18px 32px 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ----------------------------------------------------------------- rail -- */
 
 .rail {
   position: sticky;
   top: 0;
-  align-self: start;
   height: 100dvh;
-  /* A phone held sideways is above the breakpoint but only ~390px tall, which
-     is shorter than nine links plus the foot. The rail scrolls itself rather
-     than spilling out of a pane that is pinned to the viewport's height. */
-  overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  padding: 24px 16px;
-  background: var(--surface);
-  border-right: 1px solid var(--line);
+  padding: 16px 12px 14px;
+  border-right: 1px solid var(--hairline);
+  overflow-y: auto;
 }
 
 .rail-brand {
   display: flex;
-  align-items: baseline;
-  gap: 8px;
-  padding: 0 8px;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px 18px;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
   text-decoration: none;
 }
 
-.rail-brand strong {
-  font-family: var(--font-display), sans-serif;
-  font-size: 17px;
-  letter-spacing: -0.03em;
+.mark {
+  flex: 0 0 auto;
+  display: block;
 }
 
-.rail-brand span {
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
+.rail-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  margin-bottom: 14px;
+  padding: 0 7px 0 10px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--r);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 13px;
+  text-align: left;
+  transition:
+    border-color 120ms ease-out,
+    color 120ms ease-out;
+}
+
+.rail-search:hover {
+  border-color: var(--hairline-hover);
+  color: var(--ink-2);
+}
+
+.rail-search kbd {
+  margin-left: auto;
 }
 
 .rail-nav {
@@ -247,595 +325,1721 @@ select {
   gap: 1px;
 }
 
-/* One drawing per section, shared by the rail and the phone's tab bar. Stroked
-   rather than filled so a single set reads at both 18px and 21px, and so the
-   colour comes from `currentColor` and follows whatever state the link is in. */
-.rail-icon {
-  flex: 0 0 auto;
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.rail-gap {
+  height: 14px;
 }
 
 .rail-link {
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 8px 10px;
-  border-radius: var(--radius);
-  text-decoration: none;
-  color: var(--ink-muted);
+  gap: 10px;
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--muted);
+  font-size: 13.5px;
   font-weight: 500;
-  transition: background 120ms ease, color 120ms ease;
+  text-decoration: none;
+  transition:
+    background-color 120ms ease-out,
+    color 120ms ease-out;
 }
 
 .rail-link:hover {
-  background: var(--surface-sunk);
+  background: var(--surface);
   color: var(--ink);
 }
 
 .rail-link[aria-current='page'] {
-  background: var(--living-soft);
-  color: var(--living-ink);
-  font-weight: 600;
+  background: var(--surface-2);
+  color: var(--ink);
 }
 
-.rail-link small {
+.rail-link[aria-current='page'] .icon {
+  color: var(--mint);
+}
+
+/* Every count in the rail is something waiting on me, so all of them are
+   amber, matching the same count on the Transactions tab. */
+.rail-count {
   margin-left: auto;
-  font-family: var(--font-mono), monospace;
-  font-size: 11px;
-  color: var(--ink-faint);
+  min-width: 20px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--amber) 14%, transparent);
+  color: var(--amber);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
 }
 
-/* Only ever visible in the phone top bar, where the rail's list is hidden and
-   the tab bar below has no room for these. */
 .rail-quick {
   display: none;
 }
 
-.rail-quick-link {
-  display: grid;
-  place-items: center;
-  /* 40px is the floor for anything a thumb has to hit; the icon inside is 18px
-     and the rest is target. */
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius);
-  color: var(--ink-muted);
-  background: var(--surface-sunk);
-  text-decoration: none;
-}
-
-button.rail-quick-link {
-  border: 0;
-  font: inherit;
-  cursor: pointer;
-}
-
-.rail-quick-link[aria-current='page'] {
-  background: var(--living-soft);
-  color: var(--living);
-}
-
-/* Everything that sits below the links, pushed down as one block. The foot is
-   optional and the sign-out control is optional, so the push belongs on the
-   wrapper rather than on whichever of them happens to be rendered. */
-.rail-bottom {
-  margin-top: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
 .rail-foot {
-  padding: 12px 10px 0;
-  border-top: 1px solid var(--line);
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+.rail-status {
+  display: grid;
+  gap: 4px;
+  padding: 12px 10px 10px;
+  border-top: 1px solid var(--hairline);
+  font-size: 12px;
+}
+
+.rail-status > div {
   display: flex;
-  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rail-status dt {
+  color: var(--faint);
+}
+
+.rail-status dd {
+  color: var(--ink-2);
+  text-align: right;
+}
+
+.rail-ok,
+.rail-bad {
+  display: inline-flex;
+  align-items: center;
   gap: 6px;
-  font-size: 11px;
-  color: var(--ink-faint);
 }
 
-.rail-foot .num {
-  color: var(--ink-muted);
+.rail-ok i,
+.rail-bad i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mint);
 }
 
-.main {
-  min-width: 0;
-  padding: 28px var(--gutter) 72px;
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
+.rail-bad {
+  color: var(--coral);
 }
 
-/* The thumb row, which only exists below the rail's breakpoint. It is in the
-   markup at every width so there is one nav to keep correct rather than two. */
+.rail-bad i {
+  background: var(--coral);
+}
+
+.rail-signout {
+  margin-top: 2px;
+}
+
+.icon {
+  flex: 0 0 auto;
+  display: block;
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--muted);
+  transition:
+    background-color 120ms ease-out,
+    color 120ms ease-out;
+}
+
+.icon-btn:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.icon-btn[aria-current='page'] {
+  color: var(--mint);
+}
+
 .tabbar {
   display: none;
 }
 
-.page-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-}
+/* --------------------------------------------------------------- topbar -- */
 
-.page-head h1 {
-  font-size: clamp(24px, 3.4vw, 34px);
-}
-
-.page-head p {
-  margin-top: 6px;
-  color: var(--ink-muted);
-  max-width: 62ch;
-}
-
-/* --------------------------------------------------------- period picker -- */
-
-/* A flex item will not shrink below the width of its content unless told to,
-   so without this the thirteen chips inside set a floor on the width of every
-   page that carries a picker, and a phone zooms out to fit it. min-width: 0 is
-   what lets the overflow-x below actually do its job. */
-.period-picker {
-  min-width: 0;
-  max-width: 100%;
-}
-
-.periods {
+.topbar {
   display: flex;
   align-items: center;
-  gap: 2px;
-  padding: 3px;
-  background: var(--surface-sunk);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  overflow-x: auto;
-  scrollbar-width: thin;
-  max-width: 100%;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  min-height: 36px;
 }
 
-.period-chip {
-  flex: 0 0 auto;
-  padding: 5px 10px;
-  border-radius: var(--radius);
-  text-decoration: none;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--ink-muted);
-  white-space: nowrap;
+.topbar-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  min-width: 0;
 }
 
-.period-chip:hover {
-  background: var(--surface);
+.topbar-title h1,
+.section-head h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.topbar-title h1 {
+  font-size: 17px;
+  letter-spacing: -0.015em;
+}
+
+.topbar-meta {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  margin-bottom: 16px;
+}
+
+.section-head h2 {
+  font-size: 14px;
+}
+
+.section-meta {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.section-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.section-head > div:first-child {
+  min-width: 0;
+}
+
+.info {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  color: var(--faint);
+  cursor: help;
+  transition: color 120ms ease-out;
+}
+
+.info:hover,
+.info:focus-visible {
   color: var(--ink);
 }
 
-.period-chip[aria-current='true'] {
+.link-quiet {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 120ms ease-out;
+}
+
+.link-quiet .icon {
+  transition: transform 160ms var(--ease-out);
+}
+
+.link-quiet:hover {
+  color: var(--ink);
+}
+
+.link-quiet:hover .icon {
+  transform: translateX(2px);
+}
+
+/* -------------------------------------------------------- period switch -- */
+
+.pswitch {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  height: 32px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--r);
   background: var(--surface);
+}
+
+.pswitch-step {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  color: var(--muted);
+  text-decoration: none;
+  transition:
+    background-color 120ms ease-out,
+    color 120ms ease-out;
+}
+
+.pswitch-step:first-child {
+  border-radius: var(--r) 0 0 var(--r);
+}
+
+.pswitch-step:last-child {
+  border-radius: 0 var(--r) var(--r) 0;
+}
+
+a.pswitch-step:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.pswitch-step[aria-disabled='true'] {
+  color: #3c423f;
+}
+
+.pswitch-current {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border: 0;
+  border-inline: 1px solid var(--hairline-strong);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 120ms ease-out;
+}
+
+.pswitch-current:hover,
+.pswitch-current[aria-expanded='true'] {
+  background: var(--surface-2);
+}
+
+.pswitch-current .icon {
+  color: var(--faint);
+}
+
+.pswitch-now {
+  padding: 0 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--mint) 14%, transparent);
+  color: var(--mint);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.menu {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 232px;
+  max-height: min(380px, 70vh);
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+  box-shadow:
+    0 2px 6px rgb(0 0 0 / 0.35),
+    0 16px 40px rgb(0 0 0 / 0.45);
+  animation: menu-in 160ms var(--ease-out);
+  transform-origin: top right;
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--r-sm);
+  color: var(--ink-2);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.menu-item:hover {
+  background: var(--surface-3);
+  color: var(--ink);
+}
+
+.menu-item[aria-current='true'] {
+  background: var(--surface-3);
   color: var(--ink);
   font-weight: 600;
-  box-shadow: var(--shadow);
+}
+
+.menu-meta {
+  color: var(--faint);
+  font-size: 12px;
+  font-weight: 500;
 }
 
 /* ----------------------------------------------------------------- card -- */
 
 .card {
+  min-width: 0;
+  padding: 18px 20px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-lg);
   background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  padding: 20px;
 }
 
-.card-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
+.grid {
+  display: grid;
   gap: 16px;
-  margin-bottom: 16px;
-}
-
-.card-head h2 {
-  font-size: 15px;
-  letter-spacing: -0.01em;
-}
-
-.card-head p {
-  margin-top: 4px;
-  font-size: 12px;
-  color: var(--ink-muted);
-  max-width: 56ch;
 }
 
 .grid-2 {
-  display: grid;
-  gap: 16px;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-/* Two lists of unrelated lengths. Stretched to match, the shorter one carries a
-   hole where its content ran out, which reads as something failing to load. */
-.grid-top {
+.notice {
+  padding: 10px 14px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-lg);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.notice a {
+  color: var(--ink);
+}
+
+.callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 14px;
+  border: 1px solid;
+  border-radius: var(--r-lg);
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.callout > .icon {
+  margin-top: 2px;
+}
+
+.callout strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.callout a {
+  color: var(--ink);
+}
+
+.callout-alert {
+  border-color: color-mix(in srgb, var(--coral) 32%, transparent);
+  background: color-mix(in srgb, var(--coral) 7%, transparent);
+}
+
+.callout-alert > .icon {
+  color: var(--coral);
+}
+
+.callout-warn {
+  border-color: color-mix(in srgb, var(--amber) 30%, transparent);
+  background: color-mix(in srgb, var(--amber) 6%, transparent);
+}
+
+.callout-warn > .icon {
+  color: var(--amber);
+}
+
+.callout-ok {
+  border-color: color-mix(in srgb, var(--mint) 28%, transparent);
+  background: color-mix(in srgb, var(--mint) 6%, transparent);
+}
+
+.callout-ok > .icon {
+  color: var(--mint);
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 40px 16px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.empty strong {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.empty-inline {
+  justify-items: start;
+  padding: 4px 0;
+  text-align: left;
+}
+
+.quiet-state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.quiet-state .icon {
+  color: var(--mint);
+}
+
+/* ----------------------------------------------------------------- hero -- */
+
+/* How far ahead, and the ground it was gained on. The figure and its key sit
+   above the chart rather than over it, so a run of bad periods never draws
+   terrain through the number. */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'read key'
+    'chart chart';
+  gap: 20px 24px;
+  padding: 22px 24px 14px;
+  overflow: hidden;
+}
+
+.hero-read {
+  grid-area: read;
+}
+
+.hero-label {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.hero-figure {
+  margin: 6px 0 10px;
+  font-size: clamp(44px, 4.6vw, 64px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.hero-figure.is-behind {
+  color: var(--amber);
+}
+
+.hero-line {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.hero-line .is-up,
+.hero-line .is-down {
+  font-weight: 600;
+}
+
+.hero-key {
+  grid-area: key;
+  align-self: end;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px 18px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.hero-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.hero-key span::before {
+  content: '';
+  flex: 0 0 auto;
+}
+
+.key-terrain::before {
+  width: 14px;
+  height: 9px;
+  border-radius: 2px;
+  border-top: 2px solid var(--mint);
+  background: linear-gradient(var(--terrain-5), var(--terrain-1));
+}
+
+.key-put::before {
+  width: 14px;
+  height: 9px;
+  border-radius: 2px;
+  border-top: 1.5px dashed color-mix(in srgb, var(--ink) 60%, transparent);
+  background: color-mix(in srgb, var(--ink) 10%, var(--terrain-3));
+}
+
+.key-drawn::before {
+  width: 14px;
+  height: 9px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--amber) 60%, transparent) 0 1.5px,
+    transparent 1.5px 4px
+  );
+}
+
+.key-gain::before {
+  width: 5px;
+  height: 10px;
+  border-radius: 1.5px;
+  background: color-mix(in srgb, var(--mint) 45%, transparent);
+}
+
+/* -------------------------------------------------------------- contour -- */
+
+.contour {
+  grid-area: chart;
+  position: relative;
+  min-width: 0;
+  margin: 0 -8px;
+  cursor: pointer;
+  border-radius: var(--r);
+  touch-action: pan-y;
+}
+
+.contour svg {
+  display: block;
+  overflow: visible;
+}
+
+.contour-grid {
+  stroke: var(--hairline);
+  stroke-dasharray: 2 5;
+}
+
+.contour-zero {
+  stroke: var(--hairline-strong);
+}
+
+.contour-iso {
+  stroke: color-mix(in srgb, var(--mint) 20%, transparent);
+  stroke-width: 1;
+}
+
+.contour-column {
+  fill: rgb(236 239 237 / 0.045);
+}
+
+/* The put-away layer: a light wash over the tints from the ground up. */
+.contour-put-band {
+  fill: rgb(236 239 237 / 0.07);
+}
+
+/* Put away beyond what was gained: drawn from cash already held. */
+.contour-hatch {
+  stroke: color-mix(in srgb, var(--amber) 42%, transparent);
+  stroke-width: 1.25;
+}
+
+.contour-put {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink) 55%, transparent);
+  stroke-width: 1.25;
+  stroke-dasharray: 3 3;
+}
+
+.contour-edge {
+  fill: none;
+  stroke: var(--mint);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.contour-edge.is-partial {
+  stroke-dasharray: 4 4;
+  stroke-opacity: 0.7;
+}
+
+.contour-label,
+.contour-tick {
+  fill: var(--faint);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* Knocked out of the gridline it sits on. */
+.contour-label {
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.contour-tick.is-active {
+  fill: var(--ink);
+  font-weight: 700;
+}
+
+.contour-marker line {
+  stroke: color-mix(in srgb, var(--ink) 35%, transparent);
+  stroke-dasharray: 2 3;
+}
+
+.contour-marker circle {
+  fill: var(--ground);
+  stroke: var(--mint);
+  stroke-width: 2;
+}
+
+.contour-bar {
+  fill: color-mix(in srgb, var(--mint) 38%, transparent);
+  transition: fill 120ms ease-out;
+}
+
+.contour-bar.is-loss {
+  fill: color-mix(in srgb, var(--amber) 45%, transparent);
+}
+
+.contour-bar.is-partial {
+  fill-opacity: 0.55;
+}
+
+.contour-bar.is-active {
+  fill: var(--mint);
+}
+
+.contour-bar.is-loss.is-active {
+  fill: var(--amber);
+}
+
+/* ---------------------------------------------------------------- flows -- */
+
+/* What came in, laid out as one bar: lived on, put away, left over. When the
+   money out runs past the money in, the overrun is hatched beyond the mark
+   where income ends. */
+.pflow {
+  position: relative;
+}
+
+/* What came in, as a frame around the part of the bar it covers. */
+.pflow-frame {
+  position: absolute;
+  top: -3px;
+  left: -3px;
+  height: 20px;
+  max-width: calc(100% + 6px);
+  border: 1px solid color-mix(in srgb, var(--sky) 60%, transparent);
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.pflow-bar {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  height: 14px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--surface-3);
+}
+
+.pflow-seg {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  transition: filter 120ms ease-out;
+}
+
+.pflow-seg:hover {
+  filter: brightness(1.15);
+}
+
+.pflow-seg.is-living {
+  background: var(--spent);
+}
+
+.pflow-seg.is-put {
+  background: var(--put);
+}
+
+.pflow-seg.is-left {
+  background: var(--mint);
+}
+
+.pflow-over {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--amber) 75%, transparent) 0 2px,
+    transparent 2px 6px
+  );
+  pointer-events: none;
+}
+
+.pflow-legend {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.pflow-item dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.pflow-item dt i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.pflow-spent dt i {
+  background: var(--spent);
+}
+
+.pflow-putAway dt i {
+  background: var(--put);
+}
+
+.pflow-remainder dt i {
+  background: var(--mint);
+}
+
+.pflow-value {
+  display: block;
+  margin-top: 6px;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.pflow-item.is-short .pflow-value {
+  color: var(--amber);
+}
+
+.pflow-delta {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.pflow-delta.is-alarming {
+  color: var(--amber);
+}
+
+/* --------------------------------------------------------------- budget -- */
+
+.budget-glance {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 18px;
+}
+
+.budget-glance-figure {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.budget-glance.tone-alert .budget-glance-figure {
+  color: var(--amber);
+}
+
+.budget-glance-label {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.budget-glance .meter {
+  margin: 10px 0 6px;
+}
+
+.budget-glance.tone-alert .meter-fill {
+  background: var(--amber);
+}
+
+.budget-glance-verdict {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.verdict-living {
+  color: var(--mint);
+}
+
+.verdict-warn {
+  color: var(--amber);
+}
+
+.verdict-alert {
+  color: var(--amber);
+  font-weight: 600;
+}
+
+.verdict-neutral {
+  color: var(--muted);
+}
+
+/* How full the limit is, with a mark for where it should be by today. */
+.meter {
+  position: relative;
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-3);
+}
+
+.meter-lg {
+  height: 8px;
+}
+
+.meter-fill {
+  display: block;
+  height: 100%;
+  max-width: 100%;
+  border-radius: inherit;
+  background: var(--mint);
+}
+
+.meter-fill.is-over {
+  background: var(--amber);
+}
+
+.meter-mark {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--ink);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+.budget-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+  gap: 16px;
   align-items: start;
+}
+
+.budget-summary {
+  display: grid;
+  gap: 6px;
+}
+
+.budget-summary-label {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.budget-summary-figure {
+  font-size: 40px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+.budget-summary-figure.is-over {
+  color: var(--amber);
+}
+
+.budget-summary .meter {
+  margin: 10px 0 6px;
+}
+
+.budget-summary-verdict {
+  color: var(--mint);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.budget-summary-verdict.is-over {
+  color: var(--amber);
+  font-weight: 600;
+}
+
+.budget-summary-verdict.is-ahead {
+  color: var(--amber);
+}
+
+.budget-summary .stat-list {
+  margin-top: 12px;
+}
+
+.budget-edit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  column-gap: 32px;
+}
+
+.budget-edit-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 124px;
+  align-items: center;
+  gap: 2px 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.budget-edit-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  min-width: 0;
+  font-size: 13.5px;
+}
+
+.budget-edit-field {
+  position: relative;
+  display: block;
+}
+
+.budget-edit-field > span,
+.input-affix > span {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--faint);
+  font-size: 13px;
+  pointer-events: none;
+}
+
+.budget-edit-field input {
+  width: 100%;
+  padding-left: 22px;
+  text-align: right;
+}
+
+.budget-edit-hint {
+  grid-column: 1 / -1;
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.loose-list {
+  list-style: none;
+}
+
+.loose-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--hairline);
+  font-size: 13.5px;
+}
+
+.loose-list li:first-child {
+  border-top: 0;
+}
+
+.loose-list a {
+  text-decoration: none;
+}
+
+.loose-list a:hover {
+  text-decoration: underline;
+}
+
+/* ------------------------------------------------------------- pressure -- */
+
+/* Rows share their parent's columns through subgrid, so every track starts
+   and ends at the same x whatever the figures beside it say. */
+.pressure {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(80px, 120px) auto;
+  list-style: none;
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline);
+}
+
+.pressure-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+.pressure-link {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  gap: 14px;
+  margin: 0 -8px;
+  padding: 7px 8px;
+  border-radius: var(--r);
+  text-decoration: none;
+  transition: background-color 120ms ease-out;
+}
+
+.pressure-link:hover {
+  background: var(--surface-2);
+}
+
+/* Wraps rather than clipping: the tag carries the verdict, and cutting it to
+   "over by $14" is worse than a second line. */
+.pressure-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.pressure-track {
+  position: relative;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--surface-3);
+}
+
+.pressure-fill {
+  display: block;
+  height: 100%;
+  max-width: 100%;
+  border-radius: inherit;
+}
+
+.pressure-mark {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--ink);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+.pressure-link:hover .pressure-mark {
+  box-shadow: 0 0 0 2px var(--surface-2);
+}
+
+.pressure-figures {
+  font-size: 13px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.pressure-figures small {
+  margin-left: 4px;
+  color: var(--faint);
+  font-size: 12px;
+}
+
+/* Fill tones, shared by every bar that measures against a limit. */
+/* Over the limit is solid amber; ahead of pace, the earlier warning of the
+   same thing, is amber at half strength. */
+.is-over.pressure-fill,
+.is-over.cat-fill {
+  background: var(--amber);
+}
+
+.is-ahead.pressure-fill,
+.is-ahead.cat-fill {
+  background: color-mix(in srgb, var(--amber) 55%, var(--surface-3));
+}
+
+/* Within the limit is the ordinary case and stays the colour of spending;
+   only the two states worth acting on take a colour of their own. */
+.is-ok.pressure-fill,
+.is-ok.cat-fill {
+  background: var(--spent);
+}
+
+.is-unused.pressure-fill,
+.is-unused.cat-fill {
+  background: transparent;
+}
+
+/* ----------------------------------------------------------- categories -- */
+
+.cats {
+  display: grid;
+  grid-template-columns: fit-content(240px) minmax(0, 1fr) auto;
+  column-gap: 16px;
+}
+
+.cats.is-compact {
+  grid-template-columns: fit-content(200px) minmax(0, 1fr) auto;
+  column-gap: 14px;
+}
+
+.cats:has(> .budget-row) {
+  grid-template-columns: fit-content(240px) minmax(0, 1fr) auto auto;
+}
+
+.cat-row,
+.budget-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  margin: 0 -8px;
+  padding: 8px;
+  border-radius: var(--r);
+  text-decoration: none;
+  transition: background-color 120ms ease-out;
+}
+
+.cats.is-compact .cat-row {
+  padding: 6px 8px;
+}
+
+.cat-row:hover,
+.budget-row:hover {
+  background: var(--surface-2);
+}
+
+.cat-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13.5px;
+}
+
+.cat-name > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cat-name .tag {
+  flex: 0 0 auto;
+}
+
+.cat-track {
+  position: relative;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-3);
+}
+
+.cats.is-compact .cat-track {
+  height: 6px;
+}
+
+.cat-fill {
+  display: block;
+  height: 100%;
+  max-width: 100%;
+  border-radius: inherit;
+  background: var(--spent);
+}
+
+.cat-fill.is-capital {
+  background: var(--put);
+}
+
+/* The two reference marks on a bar. Each is a wide, invisible hit area with a
+   thin line drawn down its middle, so it can be pointed at. */
+.cat-limit,
+.cat-avg {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  width: 11px;
+  margin-left: -5.5px;
+  cursor: help;
+}
+
+.cat-limit::before,
+.cat-avg::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+}
+
+.cat-limit::before {
+  background: var(--ink);
+  box-shadow: 0 0 0 1.5px var(--surface);
+}
+
+.cat-avg::before {
+  top: 4px;
+  bottom: 4px;
+  background: var(--muted);
+}
+
+.cat-value {
+  font-size: 13.5px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.cat-value small {
+  margin-left: 5px;
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.cat-value small.cat-note-alert {
+  color: var(--amber);
+}
+
+.cat-value small.cat-note-warn {
+  color: color-mix(in srgb, var(--amber) 75%, var(--muted));
+}
+
+.budget-figures {
+  font-size: 13.5px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.budget-figures small {
+  margin-left: 4px;
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.budget-verdict {
+  text-align: right;
+}
+
+.budget-verdict .tag-living,
+.budget-verdict .tag-ghost {
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/* ------------------------------------------------------------------ tag -- */
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.tag-alert {
+  background: color-mix(in srgb, var(--coral) 13%, transparent);
+  color: var(--coral);
+}
+
+.tag-warn {
+  background: color-mix(in srgb, var(--amber) 13%, transparent);
+  color: var(--amber);
+}
+
+/* Ahead of pace: the same warning as over, said more quietly. */
+.tag-pace {
+  border: 1px solid color-mix(in srgb, var(--amber) 35%, transparent);
+  color: var(--amber);
+  font-weight: 500;
+}
+
+.tag-living {
+  background: color-mix(in srgb, var(--mint) 11%, transparent);
+  color: var(--mint);
+}
+
+.tag-ghost {
+  border: 1px solid var(--hairline-strong);
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.tag-capital {
+  background: color-mix(in srgb, var(--put) 22%, transparent);
+  color: #9ed4bb;
+  font-weight: 500;
+}
+
+/* ------------------------------------------------------------ commentary -- */
+
+.insights {
+  list-style: none;
+}
+
+.insight + .insight {
+  border-top: 1px solid var(--hairline);
+}
+
+.insight-body {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.insight:first-child .insight-body {
+  padding-top: 0;
+}
+
+/* A dot rather than a coloured row: four alarming panels in a column read as
+   an emergency whatever they happen to say. */
+.insight-body::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin-top: 7px;
+  border-radius: 50%;
+  background: var(--faint);
+}
+
+.insight-alert .insight-body::before {
+  background: var(--amber);
+}
+
+/* Worth a look rather than over a line: the same hue, hollow. */
+.insight-warn .insight-body::before {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--amber);
+}
+
+.insight-good .insight-body::before {
+  background: var(--mint);
+}
+
+.insight-headline {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.insight-detail {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+a.insight-body:hover .insight-headline {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+
+/* ----------------------------------------------------------------- feed -- */
+
+.feed-day + .feed-day {
+  margin-top: 14px;
+}
+
+.feed-date {
+  color: var(--faint);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.feed-list {
+  list-style: none;
+  margin-top: 2px;
+}
+
+.feed-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 7px 0;
+  font-size: 13.5px;
+}
+
+.feed-row + .feed-row {
+  border-top: 1px solid var(--hairline);
+}
+
+.feed-what {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.feed-what strong {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.feed-what small {
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.feed-row > .num {
+  white-space: nowrap;
 }
 
 /* ---------------------------------------------------------------- sieve -- */
 
-.sieve {
-  display: grid;
-  gap: 24px;
-  grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
-  align-items: start;
+.sieve-total {
+  color: var(--muted);
+  font-size: 13px;
 }
 
-@media (max-width: 900px) {
-  .sieve {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.sieve-total .num {
+  margin-right: 4px;
+  color: var(--ink);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 .sieve-bar {
   display: flex;
-  width: 100%;
-  height: 56px;
-  border-radius: var(--radius);
+  gap: 2px;
+  height: 14px;
+  margin: 14px 0 6px;
+  border-radius: 999px;
   overflow: hidden;
-  border: 1px solid var(--line);
-  background: var(--surface-sunk);
 }
 
 .sieve-seg {
-  position: relative;
-  min-width: 3px;
-  /* Adjacent hatched bands need a real gap, not a hairline, to read as
-     separate deductions rather than one block. */
-  border-right: 3px solid var(--surface);
-  transition: filter 120ms ease;
-}
-
-.sieve-seg:last-child {
-  border-right: 0;
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  transition: filter 120ms ease-out;
 }
 
 .sieve-seg:hover {
-  filter: brightness(1.06);
+  filter: brightness(1.2);
+}
+
+.is-living.sieve-seg,
+.is-living.sieve-swatch {
+  background: var(--spent);
+}
+
+.is-put.sieve-seg,
+.is-put.sieve-swatch {
+  background: var(--put);
+}
+
+.is-excluded.sieve-seg,
+.is-excluded.sieve-swatch {
+  background: repeating-linear-gradient(135deg, #343a37 0 2px, #1e2220 2px 5px);
 }
 
 .sieve-legend {
-  margin-top: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
+  display: grid;
 }
 
 .sieve-row {
   display: grid;
   grid-template-columns: 10px minmax(0, 1fr) auto;
-  gap: 12px;
   align-items: baseline;
-  padding: 9px 0;
-  border-top: 1px solid var(--line);
-}
-
-.sieve-row:first-child {
-  border-top: 0;
-}
-
-.sieve-row.is-result {
-  border-top: 2px solid var(--ink);
-  padding-top: 12px;
-  margin-top: 2px;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--hairline);
 }
 
 .sieve-swatch {
+  align-self: center;
   width: 10px;
   height: 10px;
   border-radius: 2px;
-  /* Aligned to the first line of the label, not centred on the whole block —
-     once the explanation wraps, a centred swatch floats away from its row. */
-  align-self: start;
-  margin-top: 5px;
 }
 
 .sieve-label {
-  font-weight: 500;
-}
-
-.sieve-row.is-result .sieve-label {
-  font-weight: 700;
-}
-
-.sieve-because {
-  display: block;
-  font-size: 12px;
-  color: var(--ink-muted);
-  font-weight: 400;
-  margin-top: 1px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13.5px;
 }
 
 .sieve-amount {
-  font-size: 13px;
-  color: var(--ink-muted);
-}
-
-.sieve-row.is-result .sieve-amount {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--ink);
+  font-size: 13.5px;
+  text-align: right;
+  white-space: nowrap;
 }
 
 .sieve-excluded .sieve-label,
 .sieve-excluded .sieve-amount {
-  color: var(--ink-faint);
+  color: var(--muted);
 }
 
-/* headline */
-
-.headline {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 18px;
-  background: var(--living-soft);
-  border-radius: var(--radius-lg);
+.sieve-row.is-result {
+  border-bottom: 0;
 }
 
-.headline-value {
-  font-family: var(--font-mono), monospace;
-  font-variant-numeric: tabular-nums;
-  font-size: clamp(30px, 4.6vw, 42px);
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  color: var(--living);
-  line-height: 1;
-}
-
-.headline-note {
-  font-size: 12px;
-  color: var(--ink-muted);
-}
-
-.headline-delta {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  margin-top: 8px;
-  font-size: 12px;
+.sieve-row.is-result .sieve-label,
+.sieve-row.is-result .sieve-amount {
   font-weight: 600;
 }
 
-.delta-over {
-  color: var(--alert);
+.sieve-compare {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 13px;
 }
 
-.delta-under {
-  color: var(--living);
+.sieve-compare strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* More living costs than usual is a thing to look at, not a gain. */
+.sieve-compare strong.is-up {
+  color: var(--amber);
 }
 
 .stat-list {
-  margin-top: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
+  display: grid;
+  margin-top: 18px;
+}
+
+/* Given the full width of the page, the working moves beside the bands rather
+   than under them, so neither runs to a measure nobody can follow. */
+.card:has(> .sieve) {
+  container-type: inline-size;
+}
+
+@container (min-width: 820px) {
+  .sieve {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    column-gap: 48px;
+    align-items: start;
+  }
+
+  .sieve > * {
+    grid-column: 1;
+  }
+
+  .sieve > .stat-list {
+    grid-column: 2;
+    grid-row: 1 / span 5;
+    margin-top: 4px;
+  }
 }
 
 .stat-row {
   display: flex;
-  align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 13px;
-}
-
-.stat-row:last-child {
-  border-bottom: 0;
+  padding: 7px 0;
+  border-top: 1px solid var(--hairline);
+  font-size: 13.5px;
 }
 
 .stat-row dt {
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 
-.stat-row dd {
-  font-family: var(--font-mono), monospace;
-  font-variant-numeric: tabular-nums;
-  font-weight: 500;
+.stat-row dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
-/* ------------------------------------------------------------ dashboard -- */
-
-/* The page head answers "when am I looking at" before anything answers "how
-   much". A daily reader needs the sync time as much as the figures: a dashboard
-   quoting yesterday's data without saying so is worse than an empty one. */
-.today {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.today h1 {
-  margin-top: 5px;
-  font-size: clamp(24px, 3.4vw, 34px);
-}
-
-.today-meta {
-  margin-top: 7px;
-  font-size: 12.5px;
-  color: var(--ink-muted);
-}
-
-/* ----------------------------------------------------------------- hero -- */
-
-/* One figure, the days it was spent over, and the sentence that reads them.
-   The whole point of the page is that these three are looked at together, so
-   they share a card rather than sitting in three. */
-.hero {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(190px, 250px) minmax(0, 1fr);
-  grid-template-areas:
-    'figure tape'
-    'verdict verdict';
-  gap: 22px 34px;
-  padding: 24px 24px 20px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-}
-
-/* The verdict in a colour, carried on the edge of the card rather than as a
-   tinted panel. A whole card in alert red for a $12 overspend is a fire alarm
-   for a dropped fork. */
-.hero::before {
-  content: '';
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 3px;
-  background: var(--living);
-}
-
-.hero-alert::before {
-  background: var(--alert);
-}
-
-.hero-neutral::before {
-  background: var(--line-strong);
-}
-
-.hero-headline {
-  grid-area: figure;
-}
-
-.hero-value {
-  margin-top: 6px;
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: clamp(38px, 5.2vw, 56px);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.045em;
-  line-height: 1;
-  color: var(--living);
-}
-
-.hero-alert .hero-value {
-  color: var(--alert);
-}
-
-.hero-neutral .hero-value {
+.stat-row.is-subtotal dt,
+.stat-row.is-subtotal dd {
   color: var(--ink);
+  font-weight: 600;
 }
 
-.hero-sub {
-  margin-top: 8px;
-  font-size: 12.5px;
-  color: var(--ink-muted);
+.stat-row.is-total {
+  border-top-color: var(--hairline-strong);
 }
 
-/* How full the limit is, with a mark for where it should be by today. Six
-   pixels and no legend: the words around it already say what it is, and a
-   second full-dress bar under the day tape would be two answers to one
-   question. */
-.hero-meter {
-  position: relative;
-  display: block;
-  height: 6px;
-  margin-top: 16px;
-  border-radius: 3px;
-  background: var(--surface-sunk);
-  border: 1px solid var(--line);
+.stat-row.is-total dt {
+  color: var(--ink);
+  font-weight: 600;
 }
 
-.hero-meter-fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  border-radius: 3px;
-  background: var(--living);
-  opacity: 0.85;
-}
-
-.hero-alert .hero-meter-fill {
-  background: var(--alert);
-}
-
-.hero-neutral .hero-meter-fill {
-  background: var(--excluded);
-}
-
-.hero-meter-mark {
-  position: absolute;
-  top: -3px;
-  bottom: -3px;
-  width: 2px;
-  transform: translateX(-50%);
-  border-radius: 1px;
-  background: var(--ink);
-  opacity: 0.55;
-}
-
-.hero-tape {
-  grid-area: tape;
-  align-self: end;
-}
-
-.hero-verdict {
-  grid-area: verdict;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-  font-size: 14.5px;
-  line-height: 1.55;
-  max-width: 82ch;
-}
-
-.hero-verdict a {
-  color: var(--income);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 2px;
-  white-space: nowrap;
+.stat-row.is-total dd {
+  font-weight: 600;
 }
 
 /* ----------------------------------------------------------------- tape -- */
 
-/* The period as its days. Solid columns are days that happened; hollow ones are
-   what the budget leaves for each day still to come, drawn at the same scale so
-   the comparison is made by looking rather than by dividing.
-
-   The scale tops out at a typical high day rather than the tallest one, which
-   is the whole reason this chart is legible: one annual bill landing on the
-   first of the period used to set the ceiling and press every other day into a
-   flat smear. Days past the scale are drawn cut off and labelled. */
+/* The period as its days. The scale tops out at a typical high day rather than
+   the tallest one, so one annual bill does not press every other day flat;
+   days past the scale are drawn torn off at the top and labelled. */
 .tape-days {
   position: relative;
   display: flex;
   align-items: flex-end;
   gap: 2px;
-  border-bottom: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--hairline-strong);
 }
 
 .tape-compact .tape-days {
   height: 92px;
 }
 
-/* Taller in its own card, and with headroom above the plot for the labels on
-   the days that run past the scale. */
 .tape-full .tape-days {
-  height: 150px;
+  height: 160px;
   margin-top: 22px;
-  gap: clamp(1px, 0.35vw, 3px);
+  gap: clamp(1px, 0.35vw, 4px);
 }
 
 .tape-days:focus-visible {
-  outline: 2px solid var(--income);
-  outline-offset: 4px;
+  outline-offset: 6px;
 }
 
 .tape-day {
@@ -845,22 +2049,16 @@ button.rail-quick-link {
   height: 100%;
   display: flex;
   align-items: flex-end;
-  border-bottom: 2px solid transparent;
   margin-bottom: -1px;
-  border-radius: 2px 2px 0 0;
+  border-bottom: 2px solid transparent;
 }
 
-/* Weekends, because that is where discretionary spending lands and a run of
-   tall Saturdays is a different diagnosis from a tall Tuesday. A band along the
-   ground rather than a tinted column: the columns are the data, and a shaded
-   panel behind half of them competes with the thing it is meant to annotate. */
+/* Weekends, as a band along the ground rather than a tinted column: the
+   columns are the data, and a panel behind half of them competes with it. */
 .tape-day.is-weekend {
-  background: linear-gradient(var(--line) 0 0) bottom / 100% 4px no-repeat;
+  background: linear-gradient(var(--hairline-strong) 0 0) bottom / 100% 3px no-repeat;
 }
 
-/* No weekend band on a day that has not happened. The band is there to say
-   where the spending landed, and on an empty hatched cell it reads as a
-   stray grey block instead. */
 .tape-day.is-weekend.is-future {
   background: none;
 }
@@ -871,56 +2069,39 @@ button.rail-quick-link {
 
 .tape-column {
   width: 100%;
-  min-height: 4px;
-  border-radius: 2px 2px 0 0;
-  background: var(--living);
-  opacity: 0.8;
-  transition: opacity 120ms ease-out;
+  min-height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: #56625c;
+  transition: background-color 120ms ease-out;
 }
 
 .tape-day.is-today .tape-column {
-  opacity: 1;
+  background: var(--spent);
 }
 
-/* A day that cost nothing.
-
-   It used to draw as a two-pixel stub, indistinguishable from a day that cost
-   four dollars - so the one fact worth celebrating in the whole chart was the
-   one fact it could not show.
-
-   The mark hangs below the baseline rather than standing on it, which makes
-   the axis line mean something: money spent above it, days that spent none
-   below. A tint inside the cell was the first attempt and was worse than
-   nothing - a full-height block of colour reads as a tall column, which is the
-   exact opposite of what the day did. */
+/* A day that cost nothing hangs a mark below the baseline: money spent above
+   the axis, days that spent none below it. */
 .tape-nil {
   position: absolute;
-  top: calc(100% + 4px);
+  top: calc(100% + 5px);
   left: 50%;
-  width: 7px;
-  height: 7px;
-  margin-left: -3.5px;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
   border-radius: 50%;
-  background: var(--living);
+  background: var(--mint);
 }
 
-/* The day's own territory, tinted from the ground up. Low and soft, so it
-   marks the column without pretending to be one. */
 .tape-day.is-no-spend::before {
   content: '';
   position: absolute;
   inset: auto 0 0;
-  height: 22px;
-  border-radius: 2px 2px 0 0;
-  background: linear-gradient(to top, var(--living), transparent);
-  opacity: 0.38;
+  height: 26px;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(to top, color-mix(in srgb, var(--mint) 22%, transparent), transparent);
 }
 
-/* A day whose column has been cut off at the top of the scale. The notch is a
-   torn edge rather than a flat one, so the column reads as continuing past the
-   chart instead of as a day that happened to land exactly on the ceiling. */
 .tape-day.is-clipped .tape-column {
-  opacity: 0.95;
   clip-path: polygon(0 100%, 0 6px, 25% 0, 50% 6px, 75% 0, 100% 6px, 100% 100%);
   border-radius: 0;
 }
@@ -929,20 +2110,15 @@ button.rail-quick-link {
   position: absolute;
   bottom: calc(100% + 5px);
   left: 50%;
-  transform: translateX(-50%);
   z-index: 1;
-  font-family: var(--font-mono), ui-monospace, monospace;
+  transform: translateX(-50%);
+  color: var(--muted);
   font-size: 11px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
-  color: var(--ink-muted);
+  font-weight: 600;
   white-space: nowrap;
   pointer-events: none;
 }
 
-/* The outermost columns would hang their label half outside the card, so
-   those two are aligned to the edge instead of centred on the column. */
 .tape-day:first-child .tape-over,
 .tape-day:nth-child(2) .tape-over {
   left: 0;
@@ -956,75 +2132,54 @@ button.rail-quick-link {
   transform: none;
 }
 
-/* The part of the period that has not happened yet.
-
-   Two earlier attempts were worse. A hollow column per day at whatever the
-   budget left per remaining day only worked while that figure was close to a
-   normal day's spending; with a month's budget mostly unspent it is several
-   times the tallest real column, so a row of towering dashed boxes took over
-   the chart and announced enormous spending to come - the opposite of what
-   having money left means. Filling each future cell instead drew seven blocks
-   that read as seven columns of something.
-
-   So it is one region, shaded once, starting at the day after today. The
-   allowance figure it used to carry is worth more as a sentence, and is now
-   one. */
+/* What has not happened yet: one region, shaded once. */
 .tape-ahead {
   position: absolute;
   top: 0;
   right: 0;
   bottom: 0;
-  background: var(--ink);
-  opacity: 0.035;
-  border-left: 1px solid var(--line);
+  border-left: 1px dashed var(--hairline-strong);
+  background: rgb(236 239 237 / 0.02);
   pointer-events: none;
 }
 
-/* What an average day has cost, drawn across the whole period. The one
-   reference that is always inside the scale and always worth having: whether
-   a given day was a heavy one is a comparison against your own normal, not
-   against an abstract limit. */
+/* What a typical day costs, the reference every column is read against. */
 .tape-mean {
   position: absolute;
   left: 0;
   right: 0;
-  height: 0;
-  border-top: 1px dashed var(--ink-faint);
-  opacity: 0.75;
-  pointer-events: none;
   z-index: 1;
+  height: 0;
+  border-top: 1px dashed color-mix(in srgb, var(--ink) 35%, transparent);
+  pointer-events: none;
+}
+
+.tape-mean i {
+  position: absolute;
+  right: 0;
+  bottom: 4px;
+  padding: 0 0 0 6px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 11px;
+  font-style: normal;
+  white-space: nowrap;
 }
 
 .tape-mean em {
   font-style: normal;
 }
 
-.tape-mean i {
-  position: absolute;
-  right: 0;
-  bottom: 3px;
-  padding: 0 4px;
-  background: var(--surface);
-  font-size: 11px;
-  font-style: normal;
-  letter-spacing: 0.01em;
-  color: var(--ink-muted);
-  white-space: nowrap;
-}
-
-/* The day under the pointer, and the day the arrow keys have landed on. */
-.tape-day.is-active .tape-column,
-.tape-day.is-active .tape-nil::before {
-  opacity: 1;
+.tape-day.is-active .tape-column {
+  background: var(--ink-2);
 }
 
 .tape-day.is-active::after {
   content: '';
   position: absolute;
   inset: -4px -1px -2px;
-  border-radius: 3px;
-  background: var(--ink);
-  opacity: 0.06;
+  border-radius: 4px;
+  background: rgb(236 239 237 / 0.06);
   pointer-events: none;
 }
 
@@ -1032,9 +2187,9 @@ button.rail-quick-link {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 18px;
-  margin-top: 12px;
+  margin-top: 14px;
+  color: var(--muted);
   font-size: 12px;
-  color: var(--ink-muted);
 }
 
 .tape-key-item {
@@ -1048,14 +2203,12 @@ button.rail-quick-link {
   width: 10px;
   height: 10px;
   border-radius: 2px;
-  background: var(--living);
-  opacity: 0.8;
+  background: #56625c;
 }
 
 .tape-swatch-todo {
-  background: var(--surface-sunk);
-  border: 1px solid var(--line);
-  opacity: 1;
+  border: 1px dashed var(--hairline-strong);
+  background: rgb(236 239 237 / 0.02);
 }
 
 .tape-swatch-nil {
@@ -1063,27 +2216,21 @@ button.rail-quick-link {
   height: 6px;
   margin: 0 2px;
   border-radius: 50%;
-  background: var(--living);
-  opacity: 1;
+  background: var(--mint);
 }
 
 .tape-swatch-over {
-  background: var(--living);
-  opacity: 0.95;
   border-radius: 0;
   clip-path: polygon(0 100%, 0 3px, 25% 0, 50% 3px, 75% 0, 100% 3px, 100% 100%);
 }
 
-/* The ends of the period, and where in it today falls. Without them the tape is
-   a shape; with them it is a calendar. */
-/* Clear of the no-spend marks, which hang below the baseline. */
 .tape-axis {
   position: relative;
   display: flex;
   justify-content: space-between;
   margin-top: 15px;
+  color: var(--faint);
   font-size: 11px;
-  color: var(--ink-faint);
 }
 
 .tape-axis-today {
@@ -1092,39 +2239,35 @@ button.rail-quick-link {
   transform: translateX(-50%);
   padding: 0 4px;
   background: var(--surface);
-  color: var(--ink-muted);
+  color: var(--ink-2);
   font-weight: 600;
   white-space: nowrap;
 }
 
-/* A date on every Monday. Thirty-one labels is a wall nobody reads, and the
-   question asked of this chart is usually which week rather than which date. */
 .tape-weeks {
   position: relative;
   height: 15px;
   margin-top: 16px;
+  color: var(--faint);
   font-size: 11px;
-  color: var(--ink-muted);
 }
 
 .tape-week {
   position: absolute;
   top: 0;
-  white-space: nowrap;
   padding-left: 5px;
-  border-left: 1px solid var(--line-strong);
+  border-left: 1px solid var(--hairline-strong);
   line-height: 15px;
+  white-space: nowrap;
 }
 
-/* Where the period has got to. The one label on this axis that is not a date,
-   and the first thing anyone checking in daily looks for. */
 .tape-week.is-now {
   transform: translateX(-50%);
   padding: 0 5px;
   border-left: 0;
-  font-weight: 600;
-  color: var(--ink);
   background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
 }
 
 .tape-week.is-now::before {
@@ -1133,41 +2276,32 @@ button.rail-quick-link {
   left: 50%;
   bottom: 100%;
   height: 9px;
-  border-left: 1px solid var(--ink);
-  opacity: 0.45;
+  border-left: 1px solid color-mix(in srgb, var(--ink) 45%, transparent);
 }
 
-/* -------------------------------------------------------------- daily -- */
+/* ---------------------------------------------------------------- daily -- */
 
 .daily-read {
-  margin-top: 18px;
-  padding-top: 15px;
-  border-top: 1px solid var(--line);
   display: grid;
-  gap: 7px;
+  gap: 6px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--hairline);
+  color: var(--muted);
   font-size: 13px;
-  line-height: 1.55;
-  color: var(--ink-muted);
 }
 
-/* The rule runs the full width of the card while the prose under it keeps a
-   readable measure. Constraining the container instead left a line that
-   stopped two thirds of the way across and read as a rendering fault. */
 .daily-read p {
   max-width: 78ch;
 }
 
-/* The no-spend reading leads, because it is the one claim on this card that
-   the chart alone cannot make: a count means nothing without the usual to
-   measure it against. */
 .daily-read p:first-child {
-  font-size: 15px;
-  line-height: 1.5;
   color: var(--ink);
+  font-size: 14px;
 }
 
 .daily-table {
-  margin-top: 14px;
+  margin-top: 12px;
 }
 
 .daily-table > summary {
@@ -1175,11 +2309,12 @@ button.rail-quick-link {
   align-items: center;
   gap: 6px;
   width: fit-content;
+  padding: 3px 0;
+  color: var(--muted);
   font-size: 12.5px;
-  color: var(--ink-muted);
   cursor: pointer;
   list-style: none;
-  padding: 3px 2px;
+  transition: color 120ms ease-out;
 }
 
 .daily-table > summary::-webkit-details-marker {
@@ -1193,7 +2328,7 @@ button.rail-quick-link {
   border-left: 4px solid currentColor;
   border-top: 3.5px solid transparent;
   border-bottom: 3.5px solid transparent;
-  transition: transform 140ms ease-out;
+  transition: transform 140ms var(--ease-out);
 }
 
 .daily-table[open] > summary::before {
@@ -1205,502 +2340,245 @@ button.rail-quick-link {
 }
 
 .daily-table .table-wrap {
-  margin-top: 10px;
   max-height: 340px;
+  margin-top: 8px;
   overflow-y: auto;
+}
+
+.daily-table .ledger th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface);
 }
 
 /* -------------------------------------------------------------- tooltip -- */
 
-/* The browser's own `title` tooltip, replaced. It waited a second, could not be
-   styled, never appeared on a touch screen and was skipped by most screen
-   readers - which for a figure that only exists on hover meant the figure was
-   effectively missing. Fixed rather than absolute because the hero and several
-   cards clip their overflow and would slice the top off a bubble anchored
-   inside them. */
+/* Fixed rather than absolute: several panels clip their overflow and would
+   slice the top off a bubble anchored inside them. */
 .tip {
   position: fixed;
-  z-index: 40;
+  z-index: 50;
   transform: translate(-50%, -100%);
-  /* Its own width, not the room left of `left`. A fixed box near the right
-     edge otherwise shrinks to fit what remains of the viewport and breaks
-     "Still to come" over three lines before the clamp ever runs. */
   width: max-content;
   max-width: calc(100vw - 16px);
   display: grid;
-  gap: 1px;
-  padding: 7px 10px 8px;
-  background: var(--ink);
-  color: var(--paper);
-  border-radius: var(--radius);
-  box-shadow: 0 2px 6px rgb(23 33 28 / 0.18), 0 10px 24px rgb(23 33 28 / 0.16);
+  gap: 2px;
+  padding: 8px 11px 9px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--r);
+  background: #1a1d1c;
+  color: var(--ink);
+  box-shadow:
+    0 2px 6px rgb(0 0 0 / 0.35),
+    0 12px 28px rgb(0 0 0 / 0.45);
   font-size: 12px;
   line-height: 1.4;
   pointer-events: none;
-  animation: tip-in 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: tip-in 140ms var(--ease-out);
 }
 
 @keyframes tip-in {
   from {
     opacity: 0;
-    transform: translate(-50%, calc(-100% + 5px)) scale(0.97);
+    transform: translate(-50%, calc(-100% + 4px));
   }
 }
 
 .tip-arrow {
   position: absolute;
   top: 100%;
-  left: 0;
   width: 10px;
   height: 5px;
   margin-left: -5px;
-  background: var(--ink);
+  background: var(--hairline-strong);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.tip-arrow::after {
+  content: '';
+  position: absolute;
+  inset: -1px 1px 1px;
+  background: #1a1d1c;
   clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
 
 .tip-date {
-  font-size: 11px;
+  color: var(--muted);
+  font-size: 11.5px;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  color: color-mix(in srgb, var(--paper) 70%, transparent);
 }
 
 .tip-value {
   font-size: 15px;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
+}
+
+.tip-unit {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 
 .tip-nil {
+  color: var(--mint);
   font-size: 14px;
   font-weight: 600;
-  color: var(--living-soft);
+}
+
+.tip-rows {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 2px 18px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--hairline-strong);
+  color: var(--muted);
+}
+
+.tip-rows .num {
+  color: var(--ink);
+  text-align: right;
 }
 
 .tip-note {
-  margin-top: 3px;
-  font-size: 11px;
-  color: color-mix(in srgb, var(--paper) 62%, transparent);
-  max-width: 22ch;
+  max-width: 26ch;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 11.5px;
 }
 
-/* A tooltip that is one short phrase rather than a labelled figure. */
 .tip-plain {
   font-size: 12.5px;
   font-weight: 500;
 }
 
-.tip-anchor:focus-visible {
-  outline: 2px solid var(--income);
+.tip-prose {
+  display: block;
+  max-width: 36ch;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.tip-anchor {
   outline-offset: 2px;
-}
-
-/* ---------------------------------------------------------------- flows -- */
-
-/* Money in, money spent, money put away, and what those leave. One movement of
-   money rather than four statistics, so they are one row of equals rather than
-   a set of tiles competing for the eye. */
-.card-flat {
-  padding: 0;
-  overflow: hidden;
-}
-
-.flows {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr));
-  gap: 1px;
-  background: var(--line);
-  margin: 0;
-}
-
-.flow {
-  padding: 18px 22px 20px;
-  background: var(--surface);
-}
-
-.flow dd {
-  margin: 0;
-}
-
-.flow-value {
-  display: block;
-  margin-top: 7px;
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: clamp(23px, 2.6vw, 29px);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.035em;
-  line-height: 1;
-}
-
-.flow-income .flow-value {
-  color: var(--income);
-}
-
-.flow-living .flow-value {
-  color: var(--living);
-}
-
-.flow-capital .flow-value {
-  color: var(--capital);
-}
-
-/* The remainder is not a kind of money, so it borrows no note's colour - plain
-   ink until the period stops paying for itself, and then the app's one colour
-   for something that needs a decision. */
-.flow-remainder .flow-value {
-  color: var(--ink);
-}
-
-.flow-alert .flow-value {
-  color: var(--alert);
-}
-
-.flow-note {
-  display: block;
-  margin-top: 7px;
-  font-size: 12px;
-  color: var(--ink-muted);
-}
-
-/* The comparison is information, not a verdict, so it stays in faint ink
-   whichever way it points. Only spending is ever coloured - a page that paints
-   a quiet fortnight before payday red teaches its reader to ignore red. */
-.flow-delta {
-  display: block;
-  margin-top: 10px;
-  font-size: 12px;
-  color: var(--ink-faint);
-}
-
-.flow-delta.is-alarming {
-  color: var(--alert);
-}
-
-/* -------------------------------------------------------------- pressure -- */
-
-.pressure {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.pressure-row {
-  border-top: 1px solid var(--line);
-}
-
-.pressure-row:first-child {
-  border-top: 0;
-}
-
-.pressure-link {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(52px, 0.85fr) auto;
-  align-items: center;
-  gap: 16px;
-  padding: 11px 0;
-  text-decoration: none;
-}
-
-.pressure-name {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  font-weight: 500;
-}
-
-.pressure-name .tag {
-  flex: 0 0 auto;
-}
-
-.pressure-link:hover .pressure-name {
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.pressure-track {
-  position: relative;
-  height: 8px;
-  border-radius: 4px;
-  background: var(--surface-sunk);
-  border: 1px solid var(--line);
-}
-
-.pressure-fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  border-radius: 3px;
-  opacity: 0.85;
-}
-
-.pressure-mark {
-  position: absolute;
-  top: -3px;
-  bottom: -3px;
-  width: 2px;
-  transform: translateX(-50%);
-  border-radius: 1px;
-  background: var(--ink);
-  opacity: 0.5;
-}
-
-.pressure-figures {
-  text-align: right;
-  font-size: 13px;
-  white-space: nowrap;
-}
-
-.pressure-figures small {
-  display: block;
-  margin-top: 2px;
-  font-size: 11px;
-  color: var(--ink-faint);
-}
-
-/* ----------------------------------------------------------------- feed -- */
-
-/* What actually went through, grouped by the day it landed on. The one thing a
-   page of totals cannot tell a daily reader. */
-.feed-day + .feed-day {
-  margin-top: 16px;
-}
-
-.feed-date {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
-}
-
-.feed-list {
-  list-style: none;
-  margin: 4px 0 0;
-  padding: 0;
-}
-
-.feed-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 6px 0;
-  border-top: 1px solid var(--line);
-}
-
-.feed-row:first-child {
-  border-top: 0;
-}
-
-.feed-what {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
-.feed-what strong {
-  font-weight: 500;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.feed-what small {
-  font-size: 11.5px;
-  color: var(--ink-faint);
-}
-
-.feed-more {
-  display: inline-block;
-  margin-top: 16px;
-  font-size: 12px;
-  color: var(--ink-muted);
-}
-
-/* The working behind the figures above, which is worth keeping and not worth
-   the weight of a card that competes with them. */
-.card-quiet {
-  background: transparent;
-}
-
-@media (max-width: 900px) {
-  .hero {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      'figure'
-      'tape'
-      'verdict';
-  }
-}
-
-/* ----------------------------------------------------------- commentary -- */
-
-.insights {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.insight {
-  border-top: 1px solid var(--line);
-}
-
-.insight:first-child {
-  border-top: 0;
-}
-
-.insight-body {
-  display: grid;
-  grid-template-columns: 8px minmax(0, 1fr);
-  gap: 12px;
-  padding: 11px 0;
-  text-decoration: none;
-  color: inherit;
-}
-
-/* A dot rather than a coloured row: four alarming panels in a column read as an
-   emergency whatever they happen to say. */
-.insight-body::before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  margin-top: 5px;
-  border-radius: 999px;
-  background: var(--excluded);
-}
-
-.insight-alert .insight-body::before {
-  background: var(--alert);
-}
-
-.insight-warn .insight-body::before {
-  background: var(--warn);
-}
-
-.insight-good .insight-body::before {
-  background: var(--living);
-}
-
-.insight-headline {
-  display: block;
-  font-weight: 600;
-}
-
-.insight-detail {
-  display: block;
-  margin-top: 2px;
-  font-size: 12px;
-  color: var(--ink-muted);
-}
-
-a.insight-body:hover .insight-headline {
-  text-decoration: underline;
-}
-
-/* ---------------------------------------------------------------- chart -- */
-
-.chart {
-  width: 100%;
-  height: auto;
-  display: block;
-  overflow: visible;
-}
-
-.chart-bar {
-  transition: opacity 120ms ease;
-}
-
-.chart-bar:hover {
-  opacity: 0.82;
-}
-
-.chart-axis {
-  font-size: 10px;
-  fill: var(--ink-faint);
-  font-family: var(--font-mono), monospace;
 }
 
 /* ---------------------------------------------------------------- table -- */
 
 .table-wrap {
   overflow-x: auto;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
 }
 
-table {
+.card-table {
+  padding: 0;
+  overflow: hidden;
+}
+
+.card-table > .section-head {
+  margin: 0;
+  padding: 18px 20px 12px;
+}
+
+.card:not(.card-table) > .table-wrap.is-flush {
+  margin: 0 -20px -18px;
+}
+
+.ledger {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 13.5px;
 }
 
-thead th {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  background: var(--surface-sunk);
+.ledger th {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--faint);
+  font-size: 12px;
+  font-weight: 500;
   text-align: left;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--line);
   white-space: nowrap;
 }
 
-tbody td {
-  padding: 9px 14px;
-  border-bottom: 1px solid var(--line);
+.ledger td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--hairline);
   vertical-align: middle;
 }
 
-tbody tr:last-child td {
+.ledger tbody tr:last-child td {
   border-bottom: 0;
 }
 
-tbody tr:hover td {
-  background: var(--surface-sunk);
+.ledger tbody tr {
+  transition: background-color 100ms ease-out;
 }
 
-.col-amount {
-  text-align: right;
-  white-space: nowrap;
+.ledger tbody tr:hover {
+  background: rgb(236 239 237 / 0.018);
 }
 
+.ledger th:first-child,
+.ledger td:first-child {
+  padding-left: 0;
+}
+
+.ledger th:last-child,
+.ledger td:last-child {
+  padding-right: 0;
+}
+
+.card-table .ledger th:first-child,
+.card-table .ledger td:first-child,
+.is-flush .ledger th:first-child,
+.is-flush .ledger td:first-child {
+  padding-left: 20px;
+}
+
+.card-table .ledger th:last-child,
+.card-table .ledger td:last-child,
+.is-flush .ledger th:last-child,
+.is-flush .ledger td:last-child {
+  padding-right: 20px;
+}
+
+.ledger tr.is-pending {
+  opacity: 0.45;
+}
+
+.col-amount,
 .col-num {
-  text-align: right;
+  text-align: right !important;
   white-space: nowrap;
-  font-family: var(--font-mono), monospace;
-  font-variant-numeric: tabular-nums;
 }
 
-.amount-out {
-  font-family: var(--font-mono), monospace;
-  font-variant-numeric: tabular-nums;
-  font-weight: 500;
+.col-date {
+  color: var(--muted);
+  white-space: nowrap;
 }
 
-.amount-in {
-  font-family: var(--font-mono), monospace;
-  font-variant-numeric: tabular-nums;
-  font-weight: 500;
-  color: var(--income);
+.col-meta,
+.col-account {
+  color: var(--muted);
+  font-size: 12.5px;
 }
 
-.amount-muted {
-  color: var(--ink-faint);
+.col-account {
+  white-space: nowrap;
+}
+
+.col-actions {
+  text-align: right;
 }
 
 .desc {
   display: flex;
   flex-direction: column;
   gap: 1px;
-  min-width: 200px;
+  min-width: 0;
 }
 
 .desc strong {
@@ -1708,324 +2586,519 @@ tbody tr:hover td {
 }
 
 .desc small {
-  font-size: 11px;
-  color: var(--ink-faint);
-  font-family: var(--font-mono), monospace;
+  color: var(--faint);
+  font-size: 12px;
+  overflow-wrap: anywhere;
 }
 
-/* ------------------------------------------------------------------ tag -- */
+.desc small.is-warn {
+  color: var(--amber);
+}
 
-.tag {
+.desc a {
+  text-decoration: none;
+}
+
+.desc a:hover {
+  text-decoration: underline;
+}
+
+.recat {
+  max-width: 100%;
+  height: 28px;
+  padding: 0 26px 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: transparent var(--chevron) no-repeat right 7px center / 12px;
+  color: var(--ink-2);
+  font-size: 13px;
+  appearance: none;
+  cursor: pointer;
+  transition:
+    border-color 120ms ease-out,
+    background-color 120ms ease-out;
+}
+
+.recat:hover {
+  border-color: var(--hairline-strong);
+  background-color: var(--surface-2);
+}
+
+.recat + .tag {
+  margin-left: 6px;
+}
+
+.row-delete {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--faint);
+  opacity: 0;
+  transition:
+    opacity 120ms ease-out,
+    color 120ms ease-out,
+    background-color 120ms ease-out;
+}
+
+.ledger tr:hover .row-delete,
+.row-delete:focus-visible {
+  opacity: 1;
+}
+
+.row-delete:hover {
+  background: color-mix(in srgb, var(--coral) 12%, transparent);
+  color: var(--coral);
+}
+
+@media (hover: none) {
+  .row-delete {
+    opacity: 1;
+  }
+}
+
+.amount-bar {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 2px 7px;
+  justify-content: flex-end;
+  gap: 10px;
+  width: 100%;
+}
+
+.amount-bar-fill {
+  height: 6px;
   border-radius: 999px;
-  font-size: 11px;
+  background: var(--spent);
+}
+
+.amount-bar-fill.is-capital {
+  background: var(--put);
+}
+
+/* A fixed slot for the figure, so every bar ends at the same x. */
+.amount-bar strong {
+  min-width: 78px;
   font-weight: 600;
-  white-space: nowrap;
+  text-align: right;
 }
 
-.tag-living {
-  background: var(--living-soft);
-  color: var(--living);
-}
-
-.tag-capital {
-  background: var(--capital-soft);
-  color: var(--capital);
-}
-
-.tag-income {
-  background: var(--income-soft);
-  color: var(--income);
-}
-
-.tag-excluded {
-  background: var(--excluded-soft);
-  color: var(--excluded);
-}
-
-.tag-alert {
-  background: var(--alert-soft);
-  color: var(--alert);
-}
-
-.tag-warn {
-  background: var(--warn-soft);
-  color: var(--warn);
-}
-
-.tag-ghost {
-  border: 1px dashed var(--line-strong);
-  color: var(--ink-faint);
-}
-
-/* ---------------------------------------------------------- category bar -- */
-
-.cat-row {
-  display: grid;
-  /* The last column carries a second line on budgeted rows ("over by $1,240"),
-     so it is sized for that rather than for the figure alone. */
-  /* Wide enough for the longest category name beside its tag, which is what
-     the "not spending" rows need before they start losing their last word. */
-  grid-template-columns: minmax(140px, 240px) minmax(0, 1fr) 112px;
-  gap: 14px;
-  align-items: center;
-  padding: 7px 0;
-  text-decoration: none;
-  border-bottom: 1px solid var(--line);
-}
-
-.cat-row:last-child {
-  border-bottom: 0;
-}
-
-.cat-row:hover .cat-name {
-  color: var(--living);
-}
-
-.cat-name {
-  display: flex;
+.status {
+  display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-weight: 500;
-  min-width: 0;
-}
-
-.cat-name span {
-  overflow: hidden;
-  text-overflow: ellipsis;
+  color: var(--ink-2);
+  font-size: 12.5px;
   white-space: nowrap;
 }
 
-/* A tag is short and fixed; letting it shrink turns "not spending" into
-   "not spendi…", which is worse than truncating the name it qualifies. */
-.cat-name .tag {
-  flex: 0 0 auto;
+.status::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
 }
 
-.cat-track {
-  position: relative;
-  height: 20px;
-  background: var(--surface-sunk);
-  border-radius: 3px;
-  /* visible, not hidden: the average tick has to be able to overhang the track
-     or it disappears wherever it lands on top of the fill. */
-  overflow: visible;
+.status.is-ok::before {
+  background: var(--mint);
 }
 
-.cat-fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  border-radius: 3px;
+.status.is-bad {
+  color: var(--amber);
 }
 
-.cat-avg {
-  position: absolute;
-  top: -3px;
-  bottom: -3px;
-  width: 2px;
-  background: var(--ink);
-  opacity: 0.7;
-  border-radius: 1px;
+.status.is-bad::before {
+  background: var(--amber);
 }
 
-/* Dashed, so a budget is never read as the solid average tick on the row
-   beside it: the two answer different questions. */
-.cat-limit {
-  position: absolute;
-  top: -3px;
-  bottom: -3px;
-  width: 2px;
-  border-radius: 1px;
-  background: repeating-linear-gradient(
-    to bottom,
-    var(--ink) 0 3px,
-    transparent 3px 6px
-  );
-  opacity: 0.85;
-}
-
-.cat-value {
+.row-item {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 1px;
-  text-align: right;
-  font-family: var(--font-mono), monospace;
-  font-variant-numeric: tabular-nums;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+/* ------------------------------------------------------------- recurring -- */
+
+.summary-strip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  padding: 0;
+}
+
+.summary-strip > div {
+  padding: 18px 20px;
+}
+
+.summary-strip > div + div {
+  border-left: 1px solid var(--hairline);
+}
+
+.summary-label {
+  color: var(--muted);
+  font-size: 12.5px;
   font-weight: 500;
 }
 
-.cat-value small {
+.summary-figure {
+  margin: 6px 0 2px;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.summary-figure.is-quiet {
+  color: var(--ink-2);
+}
+
+.summary-figure.is-warn {
+  color: var(--amber);
+}
+
+.summary-note {
+  color: var(--faint);
+  font-size: 12px;
+}
+
+/* --------------------------------------------------------- transactions -- */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r);
+  background: var(--surface);
+}
+
+.seg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: var(--r-sm);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background-color 120ms ease-out,
+    color 120ms ease-out;
+}
+
+.seg-item:hover {
+  color: var(--ink);
+}
+
+.seg-item[aria-current='page'] {
+  background: var(--surface-3);
+  color: var(--ink);
+}
+
+.seg-count {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--amber) 14%, transparent);
+  color: var(--amber);
   font-size: 11px;
-  font-weight: 400;
-  white-space: nowrap;
-  color: var(--ink-faint);
+  font-weight: 600;
+  line-height: 17px;
+  text-align: center;
 }
 
-.cat-value small.cat-note-alert {
-  color: var(--alert);
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 240px;
+  max-width: 360px;
 }
 
-.cat-value small.cat-note-warn {
-  color: var(--warn);
+.search > .icon {
+  position: absolute;
+  left: 10px;
+  color: var(--faint);
+  pointer-events: none;
+}
+
+.search input {
+  width: 100%;
+  padding-left: 32px;
+  padding-right: 30px;
+}
+
+.search-clear {
+  position: absolute;
+  right: 5px;
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  color: var(--faint);
+}
+
+.search-clear:hover {
+  background: var(--surface-3);
+  color: var(--ink);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 8px 0 10px;
+  border: 1px solid color-mix(in srgb, var(--mint) 25%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--mint) 9%, transparent);
+  color: var(--mint);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.chip:hover {
+  background: color-mix(in srgb, var(--mint) 15%, transparent);
+}
+
+.toolbar-meta {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 12.5px;
 }
 
 /* ----------------------------------------------------------------- form -- */
 
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
+:root {
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238f9692' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+}
+
+/* Base field styles at zero specificity, so a component's own padding or
+   width (the search icon's room, an affix's) always wins over them. */
+:where(input:not([type='hidden'], [type='file'], [type='checkbox'], [type='radio']), select:not(.recat)) {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--r);
+  background: var(--ground);
+  color: var(--ink);
+  font-size: 13.5px;
+  transition:
+    border-color 120ms ease-out,
+    box-shadow 120ms ease-out;
+}
+
+:where(select:not(.recat)) {
+  padding-right: 30px;
+  background: var(--ground) var(--chevron) no-repeat right 9px center / 12px;
+  appearance: none;
+  cursor: pointer;
+}
+
+:where(input:not([type='hidden'], [type='file']), select:not(.recat)):hover {
+  border-color: var(--hairline-hover);
+}
+
+input:not([type='hidden'], [type='file']):focus-visible,
+select:focus-visible {
+  outline: none;
+  border-color: color-mix(in srgb, var(--mint) 60%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mint) 14%, transparent);
+}
+
+input[type='number'] {
+  appearance: textfield;
+}
+
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+option,
+optgroup {
+  background: var(--surface-2);
+  color: var(--ink);
 }
 
 .field {
-  display: flex;
-  align-items: center;
+  display: grid;
   gap: 6px;
-  padding: 6px 10px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-}
-
-.field input,
-.field select {
-  border: 0;
-  background: transparent;
-  outline: none;
-  min-width: 0;
-}
-
-.field input {
-  width: 240px;
 }
 
 .field label {
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
-  font-weight: 600;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.inline-form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.inline-form label {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.inline-form input:not(.input-affix input) {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+.input-affix {
+  position: relative;
+  display: inline-block;
+}
+
+.input-affix input {
+  width: 116px;
+  padding-left: 22px;
 }
 
 .btn {
-  display: inline-block;
-  text-decoration: none;
-  padding: 6px 12px;
-  background: var(--ink);
-  color: var(--paper);
-  border: 1px solid var(--ink);
-  border-radius: var(--radius);
-  font-weight: 600;
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.btn:hover {
-  opacity: 0.9;
-}
-
-.btn-quiet {
-  background: var(--surface);
-  color: var(--ink-muted);
-  border-color: var(--line);
-}
-
-.btn-quiet:hover {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--r);
+  background: var(--surface-2);
   color: var(--ink);
-  border-color: var(--line-strong);
-  opacity: 1;
-}
-
-.recat {
-  border: 1px solid transparent;
-  background: transparent;
-  border-radius: var(--radius);
-  padding: 3px 6px;
-  cursor: pointer;
-  max-width: 190px;
-  font-size: 12px;
-}
-
-.recat:hover,
-.recat:focus {
-  border-color: var(--line-strong);
-  background: var(--surface);
-}
-
-.btn-small {
-  padding: 3px 9px;
-  font-size: 12px;
-}
-
-/* The per-row delete. Quiet until pointed at: it sits on every row of a long
-   list, and a column of red crosses would read as a warning about the ledger
-   rather than as a control. */
-.col-actions {
-  text-align: center;
+  font-size: 13px;
+  font-weight: 500;
   white-space: nowrap;
+  text-decoration: none;
+  transition:
+    background-color 120ms ease-out,
+    border-color 120ms ease-out,
+    color 120ms ease-out,
+    transform 120ms ease-out;
 }
 
-.row-delete {
-  border: 1px solid transparent;
-  background: transparent;
-  border-radius: var(--radius);
-  width: 26px;
-  height: 26px;
-  padding: 0;
-  font-size: 16px;
-  line-height: 1;
-  color: var(--ink-faint);
-  cursor: pointer;
+.btn:hover:not(:disabled) {
+  border-color: var(--hairline-hover);
+  background: var(--surface-3);
 }
 
-.row-delete:hover,
-.row-delete:focus-visible {
-  color: var(--alert);
-  background: var(--alert-soft);
-  border-color: var(--alert);
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
-.row-delete:disabled {
+.btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
 
-/* ----------------------------------------------------------------- misc -- */
+.btn-primary {
+  border-color: var(--mint);
+  background: var(--mint);
+  color: #06140e;
+  font-weight: 600;
+}
 
-/* ------------------------------------------------------------- dropzone -- */
+.btn-primary:hover:not(:disabled) {
+  border-color: var(--mint-hover);
+  background: var(--mint-hover);
+}
 
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
+.btn-primary:disabled {
+  border-color: var(--hairline-strong);
+  background: var(--surface-3);
+  color: var(--faint);
+  opacity: 1;
+}
+
+.btn-ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+
+.btn-ghost:hover {
+  border-color: transparent;
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.btn-sm {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12.5px;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.form-hint {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.form-actions .form-hint {
+  margin: 0 0 0 4px;
+}
+
+.form-hint.is-error {
+  color: var(--coral);
+}
+
+.upload {
+  margin-top: 14px;
+}
+
+.upload .callout {
+  margin-top: 10px;
 }
 
 .dropzone {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 18px 20px;
-  border: 2px dashed var(--line-strong);
-  border-radius: var(--radius-lg);
-  background: var(--surface-sunk);
-  transition: border-color 120ms ease, background 120ms ease;
+  gap: 12px;
+  padding: 10px 12px 10px 14px;
+  border: 1px dashed var(--hairline-strong);
+  border-radius: var(--r-lg);
+  transition:
+    border-color 120ms ease-out,
+    background-color 120ms ease-out;
+}
+
+.dropzone:hover {
+  border-color: var(--hairline-hover);
 }
 
 .dropzone.is-dragging {
-  border-color: var(--living);
-  background: var(--living-soft);
+  border-color: var(--mint);
+  background: color-mix(in srgb, var(--mint) 5%, transparent);
 }
 
 .dropzone.is-busy {
@@ -2034,642 +3107,657 @@ tbody tr:hover td {
 
 .dropzone-label {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  flex: 1 1 auto;
+  gap: 12px;
+  min-width: 0;
   cursor: pointer;
+}
+
+.dropzone-label > span {
   min-width: 0;
 }
 
+.dropzone-label > .icon {
+  color: var(--muted);
+}
+
 .dropzone-label strong {
-  font-weight: 600;
+  display: block;
+  font-size: 13.5px;
+  font-weight: 500;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.dropzone-label span {
-  font-size: 12px;
-  color: var(--ink-muted);
-}
-
-.btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.banner-error {
-  border-color: var(--alert);
-  background: var(--alert-soft);
-}
-
-.banner-ok {
-  border-color: var(--living);
-  background: var(--living-soft);
-}
-
-/* -------------------------------------------------------- account rows -- */
-
-.account-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.account-row:last-of-type {
-  border-bottom: 0;
-}
-
-.account-name {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 180px;
-}
-
-.account-name small {
-  font-size: 11px;
-  color: var(--ink-faint);
-}
-
-.account-facts {
-  display: flex;
-  gap: 14px;
-  margin-left: auto;
-  font-size: 12px;
-  color: var(--ink-muted);
-}
-
-.empty {
-  padding: 40px 20px;
-  text-align: center;
-  color: var(--ink-muted);
-}
-
-.empty strong {
+.dropzone-label small {
   display: block;
-  font-family: var(--font-display), sans-serif;
-  font-size: 16px;
-  color: var(--ink);
-  margin-bottom: 4px;
+  color: var(--faint);
+  font-size: 12px;
 }
 
-.banner {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 12px 14px;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--warn);
-  background: var(--warn-soft);
+.passkey-add {
+  margin-top: 14px;
+}
+
+/* -------------------------------------------------------- command menu -- */
+
+.cmdk {
+  width: min(560px, calc(100vw - 24px));
+  max-width: none;
+  max-height: none;
+  margin: 14vh auto auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--ink);
+  overflow: visible;
+}
+
+.cmdk::backdrop {
+  background: rgb(4 5 5 / 0.62);
+  animation: fade-in 160ms ease-out;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.cmdk-panel {
+  overflow: hidden;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 14px;
+  background: var(--surface-2);
+  box-shadow:
+    0 4px 12px rgb(0 0 0 / 0.4),
+    0 28px 70px rgb(0 0 0 / 0.55);
+}
+
+.cmdk[open] .cmdk-panel {
+  animation: cmdk-in 180ms var(--ease-out);
+}
+
+@keyframes cmdk-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.985);
+  }
+}
+
+.cmdk-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 14px 0 16px;
+  border-bottom: 1px solid var(--hairline-strong);
+}
+
+.cmdk-input > .icon {
+  color: var(--muted);
+}
+
+.cmdk-input input:is(*, :hover, :focus-visible) {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  font-size: 15px;
+}
+
+.cmdk-list {
+  max-height: min(380px, 56vh);
+  overflow-y: auto;
+  padding: 6px;
+  list-style: none;
+}
+
+.cmdk-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 38px;
+  padding: 0 10px;
+  border-radius: var(--r);
+  color: var(--ink-2);
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.cmdk-item > .icon {
+  color: var(--faint);
+}
+
+.cmdk-item[aria-selected='true'] {
+  background: var(--surface-3);
+  color: var(--ink);
+}
+
+.cmdk-item[aria-selected='true'] > .icon {
+  color: var(--mint);
+}
+
+.cmdk-hint {
+  margin-left: auto;
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.cmdk-empty {
+  padding: 14px 10px;
+  color: var(--muted);
   font-size: 13px;
 }
 
-.banner strong {
-  font-weight: 700;
+/* --------------------------------------------------------------- signin -- */
+
+.signin {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 24px;
+  background: radial-gradient(120% 70% at 50% 115%, var(--terrain-1), transparent 70%), var(--ground);
 }
 
-.note {
+.signin-card {
+  width: min(380px, 100%);
+  padding: 30px 28px 28px;
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.45);
+}
+
+.signin-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 28px;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.signin-card h1 {
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+
+.signin-lede {
+  margin: 6px 0 24px;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.signin-forms {
+  display: grid;
+  gap: 18px;
+}
+
+.signin-btn {
+  width: 100%;
+  height: 38px;
+  font-size: 13.5px;
+}
+
+.signin-or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--faint);
   font-size: 12px;
-  color: var(--ink-muted);
+}
+
+.signin-or::before,
+.signin-or::after {
+  content: '';
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--hairline);
+}
+
+.signin-password {
+  display: grid;
+  gap: 12px;
+}
+
+.signin-field input {
+  width: 100%;
+  height: 38px !important;
+}
+
+/* --------------------------------------------------------------- narrow -- */
+
+@media (max-width: 1080px) {
+  .pflow-legend {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 18px;
+  }
+}
+
+@media (max-width: 960px) {
+  .grid-2,
+  .budget-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* With the rail still showing, the hero is too narrow for the figure and the
+   key side by side: the key would take its full width and crush the figure's
+   column to a word per line. */
+@media (max-width: 1040px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'read'
+      'chart'
+      'key';
+  }
+
+  .hero-key {
+    justify-content: flex-start;
+  }
 }
 
 @media (max-width: 760px) {
-  .shell {
-    grid-template-columns: minmax(0, 1fr);
+  /* iOS zooms the page when a field under 16px takes focus, and does not zoom
+     back out afterwards. 16px is the threshold, not a design choice. */
+  input:not([type='hidden'], [type='file']),
+  select,
+  textarea {
+    font-size: 16px !important;
   }
 
-  /* The rail keeps the brand and two icons and gives up the list, which has
-     moved to the tab bar. It stays put rather than sticking: a phone screen is
-     mostly height, and spending a strip of it on a header that is already
-     duplicated by the tabs is the wrong trade. */
+  .shell {
+    display: block;
+  }
+
+  /* The rail becomes the top bar: the brand and a few quick actions, while
+     the sections move to the tab bar under the thumb. */
   .rail {
-    position: static;
+    position: sticky;
+    z-index: 30;
     height: auto;
     flex-direction: row;
     align-items: center;
-    gap: 12px;
+    padding: calc(6px + env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 6px
+      max(14px, env(safe-area-inset-left));
     border-right: 0;
-    border-bottom: 1px solid var(--line);
-    /* Zero in a standalone launch, where iOS has already placed the web view
-       below the status bar. It earns its keep in Safari held sideways, where
-       viewport-fit: cover runs the page under the notch. */
-    padding: calc(12px + env(safe-area-inset-top)) var(--gutter) 12px;
+    border-bottom: 1px solid var(--hairline);
+    background: var(--ground);
+    overflow: visible;
   }
 
+  .rail-brand {
+    padding: 0;
+  }
+
+  .rail-search,
   .rail-nav,
-  .rail-bottom {
+  .rail-foot {
     display: none;
   }
 
   .rail-quick {
     display: flex;
-    gap: 8px;
+    align-items: center;
+    gap: 2px;
     margin-left: auto;
-  }
-
-  /* Room for the tab bar, which is fixed and therefore out of flow: without
-     this the last card on every page sits under it. */
-  .main {
-    padding: 20px var(--gutter) calc(84px + env(safe-area-inset-bottom));
-    gap: 22px;
   }
 
   .tabbar {
     position: fixed;
+    z-index: 30;
     left: 0;
     right: 0;
     bottom: 0;
-    z-index: 20;
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: 1fr;
-    gap: 2px;
-    padding: 7px 6px calc(7px + env(safe-area-inset-bottom));
-    background: color-mix(in srgb, var(--surface) 92%, transparent);
-    /* Unprefixed only lands in Safari 18; the phones this is for are older than
-       that, and without the prefix they get the 92% wash with nothing behind it
-       and rows read straight through the bar. */
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
-    border-top: 1px solid var(--line);
+    grid-auto-columns: minmax(0, 1fr);
+    padding: 6px max(4px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom))
+      max(4px, env(safe-area-inset-left));
+    border-top: 1px solid var(--hairline);
+    background: var(--ground);
   }
 
   .tab {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
     gap: 3px;
-    /* 44px of target before the safe-area padding is added underneath. */
-    min-height: 44px;
-    padding: 5px 2px;
-    border-radius: var(--radius);
+    padding: 4px 0;
+    border-radius: var(--r);
+    color: var(--muted);
+    font-size: 10.5px;
+    font-weight: 500;
     text-decoration: none;
-    color: var(--ink-faint);
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.01em;
-    /* "Transactions" is the longest label and it fits a fifth of a 375px screen
-       at this size with a little to spare. Wrapping it to a second line would
-       make one tab taller than the other four, so it is held on one line. */
-    white-space: nowrap;
   }
 
   .tab[aria-current='page'] {
-    color: var(--living);
-    background: var(--living-soft);
+    color: var(--ink);
   }
 
-  .tab .rail-icon {
-    width: 21px;
-    height: 21px;
+  .tab[aria-current='page'] .icon {
+    color: var(--mint);
   }
 
-  .page-head {
-    align-items: flex-start;
+  .page {
+    padding: 14px 14px calc(84px + env(safe-area-inset-bottom));
+    gap: 12px;
   }
 
-  .cat-row {
-    grid-template-columns: minmax(110px, 1fr) 104px;
+  .card:not(.card-table, .summary-strip) {
+    padding: 16px;
+  }
+
+  .summary-strip > div,
+  .card-table > .section-head {
+    padding: 16px;
+  }
+
+  .card:not(.card-table) > .table-wrap.is-flush {
+    margin: 0 -16px -16px;
+  }
+
+  .card-table .ledger th:first-child,
+  .card-table .ledger td:first-child,
+  .is-flush .ledger th:first-child,
+  .is-flush .ledger td:first-child {
+    padding-left: 16px;
+  }
+
+  .card-table .ledger th:last-child,
+  .card-table .ledger td:last-child,
+  .is-flush .ledger th:last-child,
+  .is-flush .ledger td:last-child {
+    padding-right: 16px;
+  }
+
+  .card-table > .section-head {
+    padding: 16px 16px 10px;
+  }
+
+  .topbar-actions {
+    width: 100%;
+  }
+
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'read'
+      'chart'
+      'key';
+    gap: 16px;
+    padding: 18px 16px 14px;
+  }
+
+  .hero-key {
+    justify-content: flex-start;
+  }
+
+  .contour {
+    margin: 0 -4px;
+  }
+
+  .cats,
+  .cats.is-compact,
+  .cats:has(> .budget-row),
+  .pressure {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pressure-row {
+    display: block;
+  }
+
+  .cat-row,
+  .cats.is-compact .cat-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'name value'
+      'track track';
+    gap: 8px 12px;
+  }
+
+  .cat-name {
+    grid-area: name;
+  }
+
+  .cat-value {
+    grid-area: value;
   }
 
   .cat-track {
-    display: none;
+    grid-area: track;
   }
 
-  /* The strip is scrolled by thumb here rather than clicked by cursor, so the
-     chips grow to a real target and the scrollbar that would sit under them
-     goes away — iOS overlays its own. */
-  .periods {
-    scrollbar-width: none;
+  .budget-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'name figures'
+      'track verdict';
+    gap: 8px 12px;
   }
 
-  .periods::-webkit-scrollbar {
-    display: none;
+  .budget-row .cat-name {
+    grid-area: name;
   }
 
-  .period-chip {
-    padding: 8px 12px;
-    font-size: 13px;
+  .budget-row .cat-track {
+    grid-area: track;
+    align-self: center;
   }
 
-  /* One field per line and the full width of it. At 240px the search box plus
-     its label overflowed a 375px screen, which put a second horizontal scroll
-     on the page — inside a toolbar that has no business scrolling. */
-  .toolbar {
-    gap: 6px;
+  .budget-figures {
+    grid-area: figures;
   }
 
-  .toolbar .field {
-    width: 100%;
+  .budget-verdict {
+    grid-area: verdict;
   }
 
-  .field input {
-    width: 100%;
+  .pressure-link {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'name figures'
+      'track track';
+    gap: 8px 12px;
   }
 
-  /* Five columns do not fit a phone, so the table scrolls sideways — but it
-     should have to carry as little as possible before it does. Which account a
-     transaction came from is the least-asked question on the page and the only
-     column whose value is repeated down every row of a statement. */
+  .pressure-name {
+    grid-area: name;
+  }
+
+  .pressure-figures {
+    grid-area: figures;
+  }
+
+  .pressure-track {
+    grid-area: track;
+  }
+
+  .summary-strip {
+    grid-auto-flow: row;
+  }
+
+  .summary-strip > div {
+    padding: 14px 16px;
+  }
+
+  .summary-strip > div + div {
+    border-left: 0;
+    border-top: 1px solid var(--hairline);
+  }
+
   .col-account {
     display: none;
   }
 
-  tbody td,
-  thead th {
-    padding: 9px 10px;
+  .search {
+    flex-basis: 100%;
+    max-width: none;
   }
 
-  /* The category select is the one control in the table meant to be tapped, so
-     it gets the height even though the cells around it are tightening. */
-  .recat {
-    min-height: 34px;
-    max-width: 150px;
+  .toolbar-meta {
+    margin-left: 0;
   }
-}
 
-/* --------------------------------------------------------------- budget -- */
-
-.budget-summary {
-  display: grid;
-  gap: 24px;
-  grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
-  align-items: start;
-}
-
-/* Stacks earlier than the sieve does. The bars carry four columns of their own,
-   so anything narrower than this squeezes the track itself down to a stub and
-   the one thing the row exists to show stops being legible. */
-@media (max-width: 1320px) {
-  .budget-summary {
+  .budget-edit-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* Stacked, the headline would sit under eighteen rows of detail. It is the
-     answer; it goes first. */
-  .budget-summary > :last-child {
-    order: -1;
+  .cmdk {
+    margin-top: calc(10px + env(safe-area-inset-top));
   }
 }
 
-.budget-row {
-  display: grid;
-  grid-template-columns: minmax(150px, 224px) minmax(0, 1fr) 112px 112px;
-  gap: 14px;
-  align-items: center;
-  padding: 7px 0;
-  text-decoration: none;
-  border-bottom: 1px solid var(--line);
-}
-
-.budget-row:last-child {
-  border-bottom: 0;
-}
-
-.budget-row:hover .cat-name {
-  color: var(--living);
-}
-
-.budget-figures {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 1px;
-  text-align: right;
-}
-
-.budget-figures .num {
-  font-weight: 500;
-}
-
-.budget-figures small {
-  font-size: 11px;
-  color: var(--ink-faint);
-  font-family: var(--font-mono), monospace;
-}
-
-.budget-verdict {
-  display: flex;
-  justify-content: flex-end;
-}
-
-/* Over budget is the one state the headline must not read as reassuring. */
-.headline-over {
-  background: var(--alert-soft);
-}
-
-.headline-over .headline-value {
-  color: var(--alert);
-}
-
-/* The bar measures the period, not the money, but a green one on a crimson
-   panel reads as reassurance where none is intended. */
-.headline-over .progress {
-  background: color-mix(in srgb, var(--alert) 22%, transparent);
-}
-
-.headline-over .progress-fill {
-  background: var(--alert);
-}
-
-/* editor */
-
-.budget-edit-grid {
-  display: grid;
-  gap: 2px 24px;
-  /* min() rather than a bare 360px: on a phone the track would otherwise be
-     wider than the screen and the whole page would zoom out to fit it. */
-  grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr));
-}
-
-.budget-edit-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 118px;
-  grid-template-areas: 'name field' 'hint field';
-  gap: 0 12px;
-  align-items: center;
-  padding: 7px 0;
-  border-bottom: 1px solid var(--line);
-}
-
-/* Wraps rather than truncates: a category name is the whole subject of the row,
-   and "Investing & round-…" is not something to make someone guess at. */
-.budget-edit-name {
-  grid-area: name;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 7px;
-  font-weight: 500;
-  min-width: 0;
-}
-
-.budget-edit-hint {
-  grid-area: hint;
-  font-size: 11px;
-  color: var(--ink-faint);
-  font-family: var(--font-mono), monospace;
-}
-
-.budget-edit-field {
-  grid-area: field;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 5px 8px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  color: var(--ink-faint);
-}
-
-.budget-edit-field:focus-within {
-  border-color: var(--line-strong);
-}
-
-.budget-edit-field input {
-  width: 100%;
-  min-width: 0;
-  border: 0;
-  background: transparent;
-  outline: none;
-  text-align: right;
-  font-family: var(--font-mono), monospace;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink);
-}
-
-/* unbudgeted */
-
-.budget-loose {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  gap: 0 24px;
-  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
-}
-
-.budget-loose li {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.budget-loose a {
-  text-decoration: none;
-  font-weight: 500;
-}
-
-.budget-loose a:hover {
-  color: var(--living);
-}
-
-@media (max-width: 760px) {
-  .budget-row {
-    grid-template-columns: minmax(0, 1fr) 110px;
+/* Tables on a phone. Columns that fit a laptop either scroll sideways or crush
+   the amount off the screen at 390px, so each row becomes two lines: what it
+   is with its amount on the right, then the details beneath, separated by
+   hairlines. The header row stays in the accessibility tree but leaves the
+   screen, since every value now sits next to what it is. */
+@media (max-width: 600px) {
+  .ledger.is-stacking thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
   }
 
-  /* The track is already hidden at this width; the verdict tag is the next
-     thing to go, because the figures carry the same answer in less room. */
-  .budget-verdict {
-    display: none;
+  .ledger.is-stacking,
+  .ledger.is-stacking tbody {
+    display: block;
   }
-}
 
-/* --------------------------------------------------------- period progress -- */
+  .ledger.is-stacking tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 0;
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--hairline);
+  }
 
-.progress {
-  height: 3px;
-  margin-top: 10px;
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--living) 22%, transparent);
-  overflow: hidden;
-}
+  .ledger.is-stacking tbody tr:last-child {
+    border-bottom: 0;
+  }
 
-.progress-fill {
-  display: block;
-  height: 100%;
-  background: var(--living);
-  border-radius: 2px;
-}
+  /* The break between the two lines. */
+  .ledger.is-stacking tr::before {
+    content: '';
+    order: 2;
+    flex-basis: 100%;
+  }
 
-/* --------------------------------------------------------------- signin -- */
+  .ledger.is-stacking td {
+    display: block;
+    padding: 0 !important;
+    border: 0;
+  }
 
-/* The login page renders outside the shell, so it brings its own centring
-   rather than living inside .main. */
-.signin {
-  min-height: 100dvh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  /* The one page with no rail above the content to absorb the insets, and no
-     tab bar below to absorb them either. */
-  padding: calc(40px + env(safe-area-inset-top)) var(--gutter)
-    calc(40px + env(safe-area-inset-bottom));
-}
+  .ledger.is-stacking .cell-main {
+    order: 0;
+    flex: 1 1 0;
+    min-width: 0;
+  }
 
-.signin-card {
-  width: 100%;
-  max-width: 380px;
-  padding: 28px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow);
-}
+  .ledger.is-stacking .cell-amount {
+    order: 1;
+    margin-left: 12px;
+  }
 
-.signin-brand {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin-bottom: 22px;
-}
+  .ledger.is-stacking .cell-action {
+    order: 1;
+    margin-left: 6px;
+  }
 
-.signin-brand strong {
-  font-family: var(--font-display), sans-serif;
-  font-size: 17px;
-  letter-spacing: -0.03em;
-}
+  .ledger.is-stacking .cell-sub {
+    order: 3;
+    display: inline-flex;
+    align-items: center;
+    color: var(--muted);
+    font-size: 12.5px;
+  }
 
-.signin-brand span {
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
-}
+  .ledger.is-stacking .cell-sub ~ .cell-sub {
+    margin-left: 9px;
+    padding-left: 9px !important;
+    border-left: 1px solid var(--hairline-strong);
+  }
 
-.signin-card h1 {
-  font-size: 24px;
-  margin-bottom: 6px;
-}
+  /* The last detail takes what is left of the line and wraps or truncates
+     inside it, rather than dropping to a line of its own with its separator
+     dangling at the start. */
+  .ledger.is-stacking .cell-fill {
+    flex: 1 1 0;
+    min-width: 0;
+  }
 
-.signin-card > p {
-  font-size: 13px;
-  color: var(--ink-muted);
-  margin-bottom: 22px;
-}
+  .ledger.is-stacking .cell-fill .desc {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
 
-.signin-forms {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
+  /* Sized to the category it shows, not the longest one it could, so the
+     chevron sits beside the name. */
+  .ledger.is-stacking .cell-fill .recat {
+    max-width: 100%;
+    field-sizing: content;
+    text-overflow: ellipsis;
+  }
 
-.signin-passkey,
-.signin-password {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
+  .ledger.is-stacking .cell-phone-hide {
+    display: none !important;
+  }
 
-/* Full width in a single column: there is nothing else on the page to line the
-   buttons up against, and a 90px button under a 324px field reads as an
-   afterthought. */
-.signin-btn {
-  width: 100%;
-  padding: 9px 12px;
-  text-align: center;
-}
+  .ledger.is-stacking .cell-sub[data-label]::after {
+    content: attr(data-label);
+    margin-left: 4px;
+    color: var(--faint);
+  }
 
-.signin-field {
-  padding: 8px 10px;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 3px;
-}
+  .ledger.is-stacking .cell-sub .desc {
+    flex-direction: row;
+    gap: 5px;
+  }
 
-.signin-field input {
-  width: 100%;
-}
+  .ledger.is-stacking .cell-sub .desc small {
+    font-size: inherit;
+  }
 
-.signin-error {
-  color: var(--alert);
-}
-
-/* A rule with the word on it, so the password is visibly the second way in
-   rather than a second, equal one. */
-.signin-or {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--ink-faint);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.signin-or::before,
-.signin-or::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--line);
-}
-
-/* -------------------------------------------------------------- passkeys -- */
-
-.rail-signout-btn {
-  width: 100%;
-  font-size: 12px;
-}
-
-.passkey-add {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-/* The field grows with the row rather than holding a fixed 240px, so on a phone
-   the label keeps its line and the input takes what is left. Wrapped, "NAME IT"
-   reads as two words in a box. */
-.passkey-add .field {
-  flex: 1 1 220px;
-  /* Capped so the button stays beside the box it belongs to instead of being
-     pushed to the far edge of a wide card. */
-  max-width: 340px;
-}
-
-.passkey-add .field label {
-  white-space: nowrap;
-}
-
-.passkey-add .field input {
-  width: auto;
-  flex: 1;
-}
-
-.passkey-blocked {
-  max-width: 62ch;
-}
-
-/* ------------------------------------------------- day by day, narrow -- */
-
-@media (max-width: 760px) {
-  /* Thirty-one columns across a phone leaves about ten pixels each, which is
-     narrower than the smallest legible price. The cut-off cap still says the
-     day ran past the scale, the tooltip gives the figure on a tap, and the
-     reading underneath names the largest - so the labels come off rather than
-     overlap each other into noise. */
-  .tape-over {
+  .ledger.is-stacking .cell-hide,
+  .ledger.is-stacking .amount-bar-fill {
     display: none;
   }
 
-  .tape-full .tape-days {
-    height: 120px;
-    margin-top: 8px;
+  .ledger.is-stacking .col-account {
+    display: inline-flex;
   }
 
-  /* On a phone the words take nearly half the plot. The figure alone still
-     labels the line, and the reading directly under the chart spells it out
-     in full. */
+  .ledger.is-stacking .recat {
+    height: 24px;
+    margin-left: -8px;
+    color: var(--muted);
+    font-size: 12.5px !important;
+  }
+
+  .ledger.is-stacking .row-delete {
+    opacity: 1;
+  }
+
+  .ledger.is-stacking tr:hover {
+    background: none;
+  }
+
+  /* The typical-day label would sit on the columns at this width; the figure
+     alone is enough beside the dashed line. */
   .tape-mean em {
     display: none;
   }

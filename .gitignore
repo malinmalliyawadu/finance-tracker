@@ -21,3 +21,4 @@ supabase/.temp
 .impeccable/config.local.json
 .impeccable/hook.cache.json
 .impeccable/shots/
+.impeccable/review/

@@ -1,5 +1,6 @@
 import type { Sieve as SieveData, SieveBand } from '../lib/queries.ts'
 import { money, moneyWhole } from '../lib/format.ts'
+import { Info } from './info.tsx'
 import { Tooltip } from './tooltip.tsx'
 
 /**
@@ -14,10 +15,10 @@ import { Tooltip } from './tooltip.tsx'
 
 const EXCLUDED_KEYS = new Set(['passthrough', 'card_payment', 'internal_transfer', 'unidentified'])
 
-function fillFor(band: SieveBand): string {
-  if (band.key === 'living') return 'var(--living)'
-  if (band.key === 'non_consumption') return 'var(--capital)'
-  return 'repeating-linear-gradient(135deg, var(--excluded) 0 1.5px, var(--excluded-soft) 1.5px 5px)'
+function toneFor(band: SieveBand): string {
+  if (band.key === 'living') return 'is-living'
+  if (band.key === 'non_consumption') return 'is-put'
+  return 'is-excluded'
 }
 
 export type Comparison = {
@@ -32,18 +33,11 @@ export function Sieve({
   data,
   comparison,
   progress,
-  showHeadline = true,
 }: {
   data: SieveData
   comparison: Comparison
   /** Present only while the period is still running. */
   progress?: Progress
-  /**
-   * The living-costs headline is the same figure the dashboard's first tile
-   * carries. Where that tile is on the page, this one is switched off: the same
-   * number twice in one screen invites the reader to look for the difference.
-   */
-  showHeadline?: boolean
 }) {
   const bands = data.bands
     .filter((band) => band.amount > 0.005)
@@ -54,140 +48,145 @@ export function Sieve({
         : band,
     )
   const total = bands.reduce((sum, band) => sum + band.amount, 0)
-  const averageLiving = comparison.average
-  const delta = averageLiving > 0 ? data.living / averageLiving - 1 : 0
-  const over = delta > 0
   const partial = progress !== undefined
+
+  if (total === 0) {
+    return (
+      <div className="empty empty-inline">
+        <strong>Nothing has left the accounts</strong>
+        <span>No outgoing transactions in this period.</span>
+      </div>
+    )
+  }
 
   // Loan principal and investing are not living costs, but they still leave the
   // account. A "what's left" figure that ignores them would be flattering and
   // wrong, so the net position subtracts both.
   const capital = data.bands.find((band) => band.key === 'non_consumption')?.amount ?? 0
-  const net = data.income + data.passthroughRetained - data.living - capital
+  const leftOver = data.income - data.living - capital
+  const net = leftOver + data.passthroughRetained
+  const delta = comparison.average > 0 ? data.living / comparison.average - 1 : null
 
   return (
     <div className="sieve">
-      <div>
-        <div className="eyebrow">
-          {moneyWhole(total)} left my accounts{partial ? ' so far this period' : ' this period'}
-        </div>
+      <p className="sieve-total">
+        <span className="num">{money(total)}</span> left my accounts
+        {partial ? ' so far' : ''}
+      </p>
 
-        <div className="sieve-bar" role="img" aria-label={describe(bands, total)}>
-          {bands.map((band) => (
-            <Tooltip
+      <div className="sieve-bar" role="img" aria-label={describe(bands, total)}>
+        {bands.map((band) => (
+          <Tooltip
+            key={band.key}
+            as="div"
+            focusable={false}
+            className={`sieve-seg ${toneFor(band)}`}
+            style={{ width: `${(band.amount / total) * 100}%` }}
+            label={
+              <>
+                <span className="tip-date">{band.label}</span>
+                <span className="tip-value num">{money(band.amount)}</span>
+              </>
+            }
+          />
+        ))}
+      </div>
+
+      <dl className="sieve-legend">
+        {bands.map((band) => {
+          const excluded = EXCLUDED_KEYS.has(band.key)
+          const result = band.key === 'living'
+
+          return (
+            <div
               key={band.key}
-              as="div"
-              focusable={false}
-              className="sieve-seg"
-              style={{ width: `${(band.amount / total) * 100}%`, background: fillFor(band) }}
-              label={
-                <>
-                  <span className="tip-date">{band.label}</span>
-                  <span className="tip-value num">{money(band.amount)}</span>
-                </>
-              }
-            />
-          ))}
+              className={`sieve-row${excluded ? ' sieve-excluded' : ''}${result ? ' is-result' : ''}`}
+            >
+              <span className={`sieve-swatch ${toneFor(band)}`} aria-hidden />
+              <dt className="sieve-label">
+                {band.label}
+                <Info label={`About ${band.label}`}>{band.because}</Info>
+              </dt>
+              <dd className="sieve-amount num">
+                {result ? '' : '−'}
+                {money(band.amount)}
+              </dd>
+            </div>
+          )
+        })}
+      </dl>
+
+      {delta !== null && (
+        <p className="sieve-compare">
+          Living costs are{' '}
+          <strong className={delta > 0.08 ? 'is-up' : undefined}>
+            {Math.abs(delta) < 0.08
+              ? 'about usual'
+              : `${Math.abs(delta * 100).toFixed(0)}% ${delta > 0 ? 'above' : 'below'}`}
+          </strong>{' '}
+          {comparison.label.replace('vs ', 'the ')} ({moneyWhole(comparison.average)}).
+        </p>
+      )}
+
+      {/* The period's arithmetic, starting from the same "left over" the
+          Overview shows, so the two pages never disagree without saying why.
+          Passthrough pay nets to what was kept of it only across periods: the
+          gross can land in one and the payment on in the next. */}
+      <dl className="stat-list">
+        <div className="stat-row">
+          <dt>Income</dt>
+          <dd className="num">{moneyWhole(data.income)}</dd>
         </div>
-
-        <dl className="sieve-legend">
-          {bands.map((band) => {
-            const excluded = EXCLUDED_KEYS.has(band.key)
-            const result = band.key === 'living'
-
-            return (
-              <div
-                key={band.key}
-                className={`sieve-row${excluded ? ' sieve-excluded' : ''}${result ? ' is-result' : ''}`}
-              >
-                <span className="sieve-swatch" style={{ background: fillFor(band) }} aria-hidden />
-                <dt className="sieve-label">
-                  {band.label}
-                  <span className="sieve-because">{band.because}</span>
-                </dt>
-                <dd className="sieve-amount num">
-                  {result ? '' : '− '}
-                  {money(band.amount)}
-                </dd>
-              </div>
-            )
-          })}
-        </dl>
-      </div>
-
-      <div>
-        {showHeadline ? (
-          <div className="headline">
-            <div className="eyebrow">
-              {partial ? 'Living costs so far' : 'Living costs'}
-            </div>
-            <div className="headline-value">{moneyWhole(data.living)}</div>
-
-            {progress && (
-              <div className="progress" aria-hidden>
-                <span
-                  className="progress-fill"
-                  style={{ width: `${(progress.elapsedDays / progress.totalDays) * 100}%` }}
-                />
-              </div>
-            )}
-            {progress && (
-              <div className="headline-note">
-                Day {progress.elapsedDays} of {progress.totalDays}
-              </div>
-            )}
-
-            {averageLiving > 0 && (
-              <div className={`headline-delta ${over ? 'delta-over' : 'delta-under'}`}>
-                {over ? '▲' : '▼'} {Math.abs(delta * 100).toFixed(0)}% {comparison.label}
-                <span className="num" style={{ color: 'var(--ink-faint)', fontWeight: 400 }}>
-                  {moneyWhole(averageLiving)}
-                </span>
-              </div>
-            )}
-            <div className="headline-note">
-              Includes mortgage interest. Investing, card and mortgage payments, and transfers
-              between my own accounts are all excluded.
-            </div>
-          </div>
-        ) : (
-          <p className="note">
-            Living costs include mortgage interest. Investing, card and mortgage payments, and
-            transfers between my own accounts are all excluded.
-          </p>
-        )}
-
-        <dl className="stat-list">
-          <div className="stat-row">
-            <dt>Income</dt>
-            <dd>{moneyWhole(data.income)}</dd>
-          </div>
-          <div className="stat-row">
-            <dt>Retained from passthrough</dt>
-            <dd>{moneyWhole(data.passthroughRetained)}</dd>
-          </div>
-          <div className="stat-row">
-            <dt>Less living costs</dt>
-            <dd>−{moneyWhole(data.living)}</dd>
-          </div>
-          <div className="stat-row">
-            <dt>Less investing and transfers</dt>
-            <dd>−{moneyWhole(capital)}</dd>
-          </div>
-          <div className="stat-row" style={{ borderTop: '2px solid var(--ink)', paddingTop: 10 }}>
-            <dt style={{ fontWeight: 600, color: 'var(--ink)' }}>Net position</dt>
-            <dd style={{ fontWeight: 700, color: net >= 0 ? 'var(--living)' : 'var(--alert)' }}>
-              {moneyWhole(net)}
-            </dd>
-          </div>
-          {data.unclassified > 0 && (
+        <div className="stat-row">
+          <dt>Less living costs</dt>
+          <dd className="num">−{moneyWhole(data.living)}</dd>
+        </div>
+        <div className="stat-row">
+          <dt>Less put away</dt>
+          <dd className="num">
+            {capital > 0 ? '−' : ''}
+            {moneyWhole(capital)}
+          </dd>
+        </div>
+        <div className="stat-row is-subtotal">
+          <dt>Left over</dt>
+          <dd className="num">
+            {leftOver < 0 ? '−' : ''}
+            {moneyWhole(Math.abs(leftOver))}
+          </dd>
+        </div>
+        {Math.abs(data.passthroughRetained) >= 0.5 && (
+          <>
             <div className="stat-row">
-              <dt>Not categorised</dt>
-              <dd style={{ color: 'var(--warn)' }}>{moneyWhole(data.unclassified)}</dd>
+              <dt>
+                Passthrough timing
+                <Info label="About passthrough timing">
+                  Pay that passes through to Hnry, in less out, inside these dates. It is
+                  negative when the payment on lands in a later period than the pay it
+                  belongs to, and evens out across periods.
+                </Info>
+              </dt>
+              <dd className="num">
+                {data.passthroughRetained < 0 ? '−' : ''}
+                {moneyWhole(Math.abs(data.passthroughRetained))}
+              </dd>
             </div>
-          )}
-        </dl>
-      </div>
+            <div className="stat-row is-total">
+              <dt>Change in cash</dt>
+              <dd className={`num ${net >= 0 ? 'is-up' : 'is-down'}`}>
+                {net < 0 ? '−' : ''}
+                {moneyWhole(Math.abs(net))}
+              </dd>
+            </div>
+          </>
+        )}
+        {data.unclassified > 0 && (
+          <div className="stat-row">
+            <dt>Not categorised</dt>
+            <dd className="num is-warn">{moneyWhole(data.unclassified)}</dd>
+          </div>
+        )}
+      </dl>
     </div>
   )
 }

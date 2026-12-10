@@ -4,6 +4,7 @@ import { useActionState, useRef, useState } from 'react'
 
 import { importStatement, type ImportState } from '../app/actions.ts'
 import { fullDate, plural } from '../lib/format.ts'
+import { Icon } from './icons.tsx'
 
 const INITIAL: ImportState = { status: 'idle' }
 
@@ -34,7 +35,7 @@ export function CsvUpload() {
   }
 
   return (
-    <form action={submit} ref={formRef}>
+    <form action={submit} ref={formRef} className="upload">
       <div
         className={`dropzone${dragging ? ' is-dragging' : ''}${pending ? ' is-busy' : ''}`}
         onDragOver={(event) => {
@@ -59,18 +60,21 @@ export function CsvUpload() {
         />
 
         <label htmlFor="file" className="dropzone-label">
-          <strong>{filename ?? 'Drop the statement CSV here'}</strong>
-          <span>{filename ? 'Ready to import' : 'or choose a file'}</span>
+          <Icon name="upload" size={18} />
+          <span>
+            <strong>{filename ?? 'Drop the statement CSV here'}</strong>
+            <small>{filename ? 'Ready to import' : 'or choose a file'}</small>
+          </span>
         </label>
 
-        <button className="btn" type="submit" disabled={pending || !filename}>
+        <button className="btn btn-primary btn-sm" type="submit" disabled={pending || !filename}>
           {pending ? 'Importing…' : 'Import statement'}
         </button>
       </div>
 
       {state.status === 'error' && (
-        <div className="banner banner-error" role="alert" style={{ marginTop: 12 }}>
-          <span aria-hidden>⚠</span>
+        <div className="callout callout-alert" role="alert">
+          <Icon name="alert" size={18} />
           <div>
             <strong>That file could not be imported.</strong> {state.message}
           </div>
@@ -78,8 +82,8 @@ export function CsvUpload() {
       )}
 
       {state.status === 'done' && (
-        <div className="banner banner-ok" role="status" style={{ marginTop: 12 }}>
-          <span aria-hidden>✓</span>
+        <div className="callout callout-ok" role="status">
+          <Icon name="check" size={18} />
           <div>
             <strong>
               {state.inserted === 0
