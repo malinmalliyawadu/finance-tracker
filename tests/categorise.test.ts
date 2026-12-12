@@ -58,6 +58,15 @@ test('exclusions beat every spending category', () => {
   assert.equal(verdict.categoryId, null, 'an excluded row must not also carry a category')
 })
 
+test('a Sharesies card top-up is a transfer, not investing', () => {
+  // The Spend card is filled straight from Kiwibank, and its purchases arrive
+  // on their own account. Booking the top-up as "Investing & round-ups" (or as
+  // spending) would count every card purchase twice.
+  const verdict = classify('PAY Malin Malliya Wadu', -1000)
+  assert.equal(verdict.exclusionReason, 'internal_transfer')
+  assert.equal(verdict.categoryId, null)
+})
+
 test('passthrough is caught before it can be booked as income', () => {
   assert.equal(classify('SALARY CXC GLOBAL NZ LTD', 5400).exclusionReason, 'passthrough')
   assert.equal(classify('PAY M MALLIYA WADU', -5100).exclusionReason, 'passthrough')

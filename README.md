@@ -104,6 +104,10 @@ exist, the payment is still excluded, and spending is silently understated. The
 `account_health` view exists to make that visible: a CSV account is stale after
 35 days, an Akahu account after 3.
 
+A cancelled card goes quiet the same way, and would be flagged as behind
+forever. **Close** it on the Accounts page: it leaves `account_health`, its
+transactions keep counting, and it can be reopened from the Closed list.
+
 ```bash
 npm run import:csv -- ~/Downloads/transactions.csv --dry-run
 npm run import:csv -- ~/Downloads/transactions.csv

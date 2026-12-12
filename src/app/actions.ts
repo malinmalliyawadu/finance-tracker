@@ -334,6 +334,22 @@ export async function setStatementStartDay(formData: FormData): Promise<void> {
   revalidatePath('/', 'layout')
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/**
+ * Closing an account stops it being expected to sync, so a cancelled card is
+ * not flagged as behind forever. Its transactions stay and keep counting.
+ * Reopening is the same switch the other way; nothing is lost either way.
+ */
+export async function setAccountClosed(formData: FormData): Promise<void> {
+  const id = String(formData.get('accountId') ?? '')
+  const closed = formData.get('closed') === 'true'
+  if (!UUID.test(id)) return
+
+  await db`update accounts set is_active = ${!closed} where id = ${id}`
+  revalidatePath('/', 'layout')
+}
+
 /** The large-purchase threshold. What counts as a decision rather than a habit. */
 export async function setThreshold(formData: FormData): Promise<void> {
   const value = Number(formData.get('threshold'))

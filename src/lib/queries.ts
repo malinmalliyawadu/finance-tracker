@@ -940,6 +940,45 @@ export async function getAccounts(): Promise<AccountRow[]> {
   }))
 }
 
+export type ClosedAccount = {
+  id: string
+  name: string
+  institution: string | null
+  transactionCount: number
+  latestTransaction: string | null
+}
+
+/**
+ * Accounts closed by hand. account_health leaves them out, which is the point
+ * of closing one, so they are listed separately to be reopened.
+ */
+export async function getClosedAccounts(): Promise<ClosedAccount[]> {
+  const rows = await db<
+    {
+      id: string
+      name: string
+      institution: string | null
+      transaction_count: string
+      latest_transaction: Date | null
+    }[]
+  >`
+    select a.id, a.name, a.institution, count(r.id) as transaction_count, max(r.date) as latest_transaction
+    from accounts a
+    left join transactions_raw r on r.account_id = a.id
+    where not a.is_active
+    group by a.id, a.name, a.institution
+    order by a.name
+  `
+
+  return rows.map((row) => ({
+    id: row.id,
+    name: row.name,
+    institution: row.institution,
+    transactionCount: Number(row.transaction_count),
+    latestTransaction: row.latest_transaction?.toISOString().slice(0, 10) ?? null,
+  }))
+}
+
 export type SyncRun = {
   trigger: string
   status: string
