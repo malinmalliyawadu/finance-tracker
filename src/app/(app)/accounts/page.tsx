@@ -3,10 +3,10 @@ import { CsvUpload } from '../../../components/csv-upload.tsx'
 import { PageHeader, SectionHead } from '../../../components/page-header.tsx'
 import { listPasskeys } from '../../../lib/auth/passkeys.ts'
 import { authEnabled } from '../../../lib/auth/session.ts'
-import { getAccounts, getRecentSyncs, getSettings } from '../../../lib/queries.ts'
+import { getAccounts, getClosedAccounts, getRecentSyncs, getSettings } from '../../../lib/queries.ts'
 import { dateTime, fullDate, money, plural } from '../../../lib/format.ts'
 import { forgetPasskey } from '../../auth-actions.ts'
-import { setStatementStartDay } from '../../actions.ts'
+import { setAccountClosed, setStatementStartDay } from '../../actions.ts'
 
 export const dynamic = 'force-dynamic'
 
@@ -18,8 +18,9 @@ const ordinal = (n: number) => {
 export default async function AccountsPage() {
   const signInOn = authEnabled()
 
-  const [accounts, syncs, settings, passkeys] = await Promise.all([
+  const [accounts, closed, syncs, settings, passkeys] = await Promise.all([
     getAccounts(),
+    getClosedAccounts(),
     getRecentSyncs(6),
     getSettings(),
     signInOn ? listPasskeys() : [],
@@ -63,6 +64,9 @@ export default async function AccountsPage() {
                 </th>
                 <th style={{ width: 190 }}>History</th>
                 <th style={{ width: 120 }}>Status</th>
+                <th style={{ width: 90 }}>
+                  <span className="visually-hidden">Close</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -86,12 +90,38 @@ export default async function AccountsPage() {
                   <td className="cell-sub">
                     <Status ok={!account.isStale} okLabel="Synced" badLabel="Not synced" />
                   </td>
+                  <td className="col-actions cell-action">
+                    <CloseButton id={account.id} name={account.name} closed={false} />
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       </section>
+
+      {closed.length > 0 && (
+        <section className="card">
+          <SectionHead
+            title="Closed"
+            meta={plural(closed.length, 'account')}
+            about="Closed by hand, so they are no longer expected to sync and never show as behind. Their transactions still count in the periods they belong to. Reopen one if it was closed by mistake."
+          />
+          {closed.map((account) => (
+            <div key={account.id} className="row-item">
+              <span className="desc">
+                <strong>{account.name}</strong>
+                <small>
+                  {account.institution && <>{account.institution} · </>}
+                  {plural(account.transactionCount, 'transaction')}
+                  {account.latestTransaction && <> · last {fullDate(account.latestTransaction)}</>}
+                </small>
+              </span>
+              <CloseButton id={account.id} name={account.name} closed />
+            </div>
+          ))}
+        </section>
+      )}
 
       <div className="grid grid-2">
         <section className="card">
@@ -114,6 +144,7 @@ export default async function AccountsPage() {
                 okLabel="Current"
                 badLabel={`${account.daysSinceTransaction} days behind`}
               />
+              <CloseButton id={account.id} name={account.name} closed={false} />
             </div>
           ))}
 
@@ -263,6 +294,22 @@ export default async function AccountsPage() {
         </section>
       </div>
     </>
+  )
+}
+
+/**
+ * One switch both ways. Closing is undone from the Closed list, so it needs no
+ * confirmation: nothing is deleted, and the account's history keeps counting.
+ */
+function CloseButton({ id, name, closed }: { id: string; name: string; closed: boolean }) {
+  return (
+    <form action={setAccountClosed}>
+      <input type="hidden" name="accountId" value={id} />
+      <input type="hidden" name="closed" value={closed ? 'false' : 'true'} />
+      <button type="submit" className="btn btn-ghost btn-sm" aria-label={`${closed ? 'Reopen' : 'Close'} ${name}`}>
+        {closed ? 'Reopen' : 'Close'}
+      </button>
+    </form>
   )
 }
 
