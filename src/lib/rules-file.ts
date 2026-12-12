@@ -146,6 +146,9 @@ const EXCLUSION_REASONS: Record<string, ExclusionReason> = {
   // Catch-all for the receiving leg of any future standing order, so a new AP
   // shows up as an unclassified debit rather than as phantom income.
   '^ap#\\d+\\s+from\\s+m s malliyawadu': 'internal_transfer',
+  // Also how the Sharesies Spend card is topped up from Kiwibank. Excluding the
+  // top-up is what stops the card double counting: its purchases arrive on
+  // their own Akahu account and are the real spend.
   '^pay malin malliya wadu': 'internal_transfer',
   '^dd dishonour': 'internal_transfer',
   '^ap dishonour': 'internal_transfer',
