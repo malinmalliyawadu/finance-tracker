@@ -1,8 +1,10 @@
 import Link from 'next/link'
 
 import { PageHeader, SectionHead } from '../../../components/page-header.tsx'
-import { getRecurring } from '../../../lib/queries.ts'
-import { fullDate, money, plural } from '../../../lib/format.ts'
+import { UpcomingBills } from '../../../components/upcoming-bills.tsx'
+import { getBillSeries, getBudget, getPeriods, getRecurring } from '../../../lib/queries.ts'
+import { fullDate, money, periodLabel, plural } from '../../../lib/format.ts'
+import { upcomingBills } from '../../../lib/upcoming.ts'
 
 export const dynamic = 'force-dynamic'
 
@@ -21,7 +23,28 @@ function cadenceLabel(days: number): string {
 type Row = Awaited<ReturnType<typeof getRecurring>>[number]
 
 export default async function RecurringPage() {
-  const rows = await getRecurring()
+  const [rows, periods, billSeries] = await Promise.all([getRecurring(), getPeriods(), getBillSeries()])
+
+  // What is still to come before the current period closes. Projected from
+  // each series' own last charge; the budget is only needed to say which of
+  // them it is paying for.
+  const current = periods.find((p) => p.isCurrent)
+  const bills =
+    current && current.elapsedDays < current.totalDays
+      ? upcomingBills(billSeries, {
+          today: new Date(
+            new Date(`${current.start}T00:00:00Z`).getTime() + (current.elapsedDays - 1) * 86_400_000,
+          )
+            .toISOString()
+            .slice(0, 10),
+          periodEnd: current.end,
+          budgeted: new Set(
+            (await getBudget(current.start, current.elapsedDays, current.totalDays)).budgeted.map(
+              (line) => line.categoryId,
+            ),
+          ),
+        })
+      : []
   const overdue = rows.filter((row) => row.possiblyCancelled)
   const live = rows.filter((row) => !row.possiblyCancelled)
 
@@ -68,6 +91,17 @@ export default async function RecurringPage() {
           <p className="summary-note">past twice their interval</p>
         </div>
       </section>
+
+      {current && bills.length > 0 && (
+        <section className="card">
+          <SectionHead
+            title="Still due this period"
+            meta={periodLabel(current.start, current.end)}
+            about="Each charge projected forward from its own last one, on the same day of the month for anything monthly. A bill a few days past due and not yet seen is still counted, because bank data runs a few days behind."
+          />
+          <UpcomingBills bills={bills} />
+        </section>
+      )}
 
       {overdue.length > 0 && (
         <section className="card card-table">

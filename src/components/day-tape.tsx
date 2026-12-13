@@ -9,10 +9,10 @@ import { TooltipBubble, useTooltip } from './tooltip.tsx'
 /**
  * The period as a run of days rather than as a running total.
  *
- * Each day that has happened is a column of what it cost; each day still to
- * come is an outline at whatever the budget leaves per remaining day, so the
- * days behind and the days ahead are drawn at the same scale and "can I keep
- * doing what I have been doing" is answered by looking rather than by
+ * Each day that has happened is a column of what it cost; a day still to come
+ * with a bill due on it is a dashed outline at what the bill usually costs, so
+ * the days behind and the big days ahead are drawn at the same scale and "can
+ * I keep doing what I have been doing" is answered by looking rather than by
  * arithmetic.
  *
  * Two things the first version of this chart got wrong, both of which made it
@@ -39,8 +39,18 @@ export function DayTape({
   partial: boolean
   variant?: 'compact' | 'full'
 }) {
-  const { days, ceiling, perDay, typical, allowancePerDay, daysLeft, noSpend, peak, peakDate } =
-    tape
+  const {
+    days,
+    ceiling,
+    perDay,
+    typical,
+    allowancePerDay,
+    billsDue,
+    daysLeft,
+    noSpend,
+    peak,
+    peakDate,
+  } = tape
   const full = variant === 'full'
 
   const daysRef = useRef<HTMLDivElement>(null)
@@ -91,8 +101,14 @@ export function DayTape({
     `${happened.length} days of the period so far, ${moneyWhole(perDay)} a day on average.`,
     peakDate ? `The most expensive was ${weekdayDate(peakDate)} at ${moneyWhole(peak)}.` : null,
     noSpend.count > 0 ? `${noSpend.count} of them cost nothing.` : 'None of them cost nothing.',
+    ...days
+      .filter((day) => day.isFuture && day.bills.length > 0)
+      .map(
+        (day) =>
+          `${day.bills.map((bill) => bill.merchant).join(' and ')} due ${weekdayDate(day.date)}, ${moneyWhole(dueOn(day))}.`,
+      ),
     allowancePerDay !== null
-      ? `The budget leaves ${moneyWhole(allowancePerDay)} a day for the remaining ${daysLeft}.`
+      ? `${billsDue > 0 ? 'After the bills still due, the' : 'The'} budget leaves ${moneyWhole(allowancePerDay)} a day for the remaining ${daysLeft}.`
       : null,
   ]
     .filter(Boolean)
@@ -155,11 +171,15 @@ export function DayTape({
           >
             {full && day.isClipped && (
               <span className="tape-over" aria-hidden>
-                {moneyCompact(day.spent)}
+                {moneyCompact(day.isFuture ? dueOn(day) : day.spent)}
               </span>
             )}
 
-            {day.isFuture ? null : day.isNoSpend ? (
+            {day.isFuture ? (
+              day.bills.length > 0 ? (
+                <span className="tape-bill" style={{ height: `${day.billShare * 100}%` }} />
+              ) : null
+            ) : day.isNoSpend ? (
               <span className="tape-nil" aria-hidden />
             ) : (
               <span className="tape-column" style={{ height: `${day.share * 100}%` }} />
@@ -177,18 +197,33 @@ export function DayTape({
   )
 }
 
+/** What the bills expected on a day add to. */
+function dueOn(day: TapeDay): number {
+  return day.bills.reduce((sum, bill) => sum + bill.amount, 0)
+}
+
 /** What one day says when it is pointed at. */
 function DayReading({ day, ceiling }: { day: TapeDay; ceiling: number }) {
   return (
     <>
       <span className="tip-date">{weekdayDate(day.date)}</span>
       {day.isFuture ? (
-        <span className="tip-nil">Still to come</span>
+        day.bills.length > 0 ? (
+          <span className="tip-value num">{money(dueOn(day))} due</span>
+        ) : (
+          <span className="tip-nil">Still to come</span>
+        )
       ) : day.isNoSpend ? (
         <span className="tip-nil">Nothing spent</span>
       ) : (
         <span className="tip-value num">{money(day.spent)}</span>
       )}
+      {day.bills.map((bill) => (
+        <span key={`${bill.merchant}-${bill.dueDate}`} className="tip-note">
+          {bill.merchant} {moneyWhole(bill.amount)}
+          {bill.late ? `, due ${shortDate(bill.dueDate)} and not seen yet` : day.isFuture ? '' : ', still expected'}
+        </span>
+      ))}
       {day.isClipped && (
         <span className="tip-note">Past the top of the scale, {moneyWhole(ceiling)}</span>
       )}

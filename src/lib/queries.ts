@@ -2,6 +2,7 @@
 // nothing here may be pulled into a client bundle.
 import { db } from './db.ts'
 import type { ExclusionReason } from './rules-file.ts'
+import type { BillSeries } from './upcoming.ts'
 
 const num = (value: unknown): number => Number(value ?? 0)
 
@@ -849,6 +850,57 @@ export async function getRecurring(): Promise<RecurringRow[]> {
       monthlyEquivalent: (averageAmount * 30) / cadenceDays,
     }
   })
+}
+
+/**
+ * Every recurring charge with its last few dates and amounts, for projecting
+ * forward. See lib/upcoming.ts.
+ *
+ * Split by account as well as by merchant, unlike the recurring page. Three
+ * mortgages charging "Loan interest" on three loan accounts are one line on
+ * that page and three bills here: each has its own last charge, and projecting
+ * from whichever of them happened to post most recently would lose the other
+ * two.
+ */
+export async function getBillSeries(): Promise<BillSeries[]> {
+  const rows = await db<
+    {
+      merchant: string
+      category_id: string | null
+      category: string | null
+      is_consumption: boolean
+      cadence_days: number
+      is_payg: boolean
+      recent_dates: Date[]
+      recent_amounts: string[]
+    }[]
+  >`
+    select
+      merchant_display_name                                  as merchant,
+      (array_agg(category_id order by date desc))[1]         as category_id,
+      (array_agg(category order by date desc))[1]            as category,
+      bool_and(is_consumption)                               as is_consumption,
+      max(recurrence_days)                                   as cadence_days,
+      bool_or(is_payg)                                       as is_payg,
+      (array_agg(date order by date desc))[1:3]              as recent_dates,
+      (array_agg(-amount order by date desc))[1:3]           as recent_amounts
+    from transactions
+    where is_recurring and amount < 0
+    group by merchant_display_name, account_id
+  `
+
+  return rows.map((row) => ({
+    merchant: row.merchant,
+    categoryId: row.category_id,
+    category: row.category,
+    isConsumption: row.is_consumption,
+    cadenceDays: Number(row.cadence_days) || 30,
+    isPayg: row.is_payg,
+    recentDates: row.recent_dates.map((date) =>
+      (date instanceof Date ? date.toISOString() : String(date)).slice(0, 10),
+    ),
+    recentAmounts: row.recent_amounts.map(num),
+  }))
 }
 
 // ---------------------------------------------------------------------------

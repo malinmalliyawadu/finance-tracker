@@ -6,6 +6,7 @@ import { Sieve } from '../../../components/sieve.tsx'
 import { TransactionsTable } from '../../../components/transactions-table.tsx'
 import { comparisonFor, tapeFor, type Reading } from '../../../lib/dashboard.ts'
 import {
+  getBillSeries,
   getBudget,
   getCategories,
   getCategoryTotals,
@@ -19,6 +20,7 @@ import {
   getTrend,
 } from '../../../lib/queries.ts'
 import { money, moneyWhole, periodLabel, periodRule, plural } from '../../../lib/format.ts'
+import { upcomingBills } from '../../../lib/upcoming.ts'
 import { setThreshold } from '../../actions.ts'
 
 export const dynamic = 'force-dynamic'
@@ -56,14 +58,25 @@ export default async function SpendingPage({
   // of them they would be a sum of unlike things.
   const single = active
     ? await (async () => {
-        const [sieve, budget, pace, days, noSpendHistory, trend] = await Promise.all([
+        const [sieve, budget, pace, days, noSpendHistory, trend, billSeries] = await Promise.all([
           getSieve(active.start),
           getBudget(active.start, active.elapsedDays, active.totalDays),
           getFlowPace(active.start, active.elapsedDays),
           getDays(active.start),
           getNoSpendHistory(),
           getTrend(13),
+          partial ? getBillSeries() : Promise.resolve([]),
         ])
+
+        const today = days.filter((day) => !day.isFuture).at(-1)?.date
+        const bills =
+          partial && today
+            ? upcomingBills(billSeries, {
+                today,
+                periodEnd: active.end,
+                budgeted: new Set(budget.budgeted.map((line) => line.categoryId)),
+              })
+            : []
 
         const closed = new Set(periods.filter((p) => !p.isCurrent).map((p) => p.start))
         const others = trend.filter((p) => p.periodStart !== active.start && closed.has(p.periodStart))
@@ -80,6 +93,7 @@ export default async function SpendingPage({
           wholePeriodAverage:
             others.length > 0 ? others.reduce((sum, p) => sum + p.living, 0) / others.length : 0,
           biggest: null,
+          bills,
         }
 
         const noSpendUsual =
@@ -121,7 +135,7 @@ export default async function SpendingPage({
           <SectionHead
             title="Day by day"
             meta={periodLabel(active.start, active.end)}
-            about="What each day cost. The scale tops out at a typical high day rather than the tallest, so one large bill cannot flatten the rest into a smear; days past it are drawn cut off and labelled."
+            about="What each day cost, with the recurring bills still due outlined on the day they are expected. The scale tops out at a typical high day rather than the tallest, so one large bill cannot flatten the rest into a smear; days past it are drawn cut off and labelled."
           />
           <DayByDay tape={single.tape} partial={partial} periodStart={active.start} />
         </section>

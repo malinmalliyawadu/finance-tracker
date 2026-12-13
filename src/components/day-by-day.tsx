@@ -45,6 +45,11 @@ export function DayByDay({
             <span className="tape-swatch tape-swatch-over" aria-hidden /> past the scale
           </span>
         )}
+        {days.some((day) => day.isFuture && day.bills.length > 0) && (
+          <span className="tape-key-item">
+            <span className="tape-swatch tape-swatch-bill" aria-hidden /> bill due
+          </span>
+        )}
         {days.some((day) => day.isFuture) && (
           <span className="tape-key-item">
             <span className="tape-swatch tape-swatch-todo" aria-hidden /> still to come

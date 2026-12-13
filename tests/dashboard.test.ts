@@ -13,6 +13,7 @@ import { describe, test } from 'node:test'
 
 import { project } from '../src/lib/budget.ts'
 import {
+  allowanceFor,
   comparisonFor,
   flowsFor,
   forecastFor,
@@ -24,6 +25,7 @@ import {
   type Reading,
 } from '../src/lib/dashboard.ts'
 import type { Budget, BudgetLine, Day, Sieve } from '../src/lib/queries.ts'
+import type { UpcomingBill } from '../src/lib/upcoming.ts'
 
 function line(over: Partial<BudgetLine> & { category: string }): BudgetLine {
   return {
@@ -382,6 +384,91 @@ describe('the period, day by day', () => {
 
   test('without a budget there is nothing to divide', () => {
     assert.equal(tapeFor(reading(), days([100])).allowancePerDay, null)
+  })
+})
+
+describe('bills still to come', () => {
+  const mortgage = (over: Partial<UpcomingBill> = {}): UpcomingBill => ({
+    merchant: 'Loan interest',
+    categoryId: 'housing',
+    category: 'Housing',
+    isConsumption: true,
+    date: '2026-08-28',
+    dueDate: '2026-08-28',
+    amount: 2000,
+    late: false,
+    inBudget: true,
+    ...over,
+  })
+
+  const budget = budgetOf([
+    line({ category: 'Housing', budget: 2000, spent: 0, expectedByNow: 0 }),
+    line({ category: 'Groceries', budget: 3000, spent: 1500, expectedByNow: 1500 }),
+  ])
+
+  test('a bill on its way is set aside before the rest is spread over the days', () => {
+    // $3,500 left, $2,000 of it a mortgage payment due on the 28th. Spreading
+    // all of it would say $233 a day and spend the mortgage twice.
+    const allowance = allowanceFor(reading({ budget, bills: [mortgage()] }))
+
+    assert.equal(allowance.remaining, 3500)
+    assert.equal(allowance.billsDue, 2000)
+    assert.equal(allowance.free, 1500)
+    assert.equal(allowance.perDay, 100)
+  })
+
+  test('the headline says what is free to spend, and why it is less than the budget left', () => {
+    const headline = headlineFor(reading({ budget, bills: [mortgage()] }))
+
+    assert.equal(headline.label, 'Left to spend')
+    assert.equal(headline.value, 1500)
+    assert.match(headline.sub, /after \$2,000 in bills still due/)
+  })
+
+  test('a bill from outside the budget does not come out of it', () => {
+    const allowance = allowanceFor(
+      reading({ budget, bills: [mortgage({ inBudget: false, categoryId: 'investing' })] }),
+    )
+    assert.equal(allowance.billsDue, 0)
+    assert.equal(allowance.billsOutside, 2000)
+    assert.equal(allowance.perDay, 3500 / 15)
+  })
+
+  test('bills that take more than is left turn the headline into a warning', () => {
+    const tight = budgetOf([
+      line({ category: 'Housing', budget: 2000, spent: 0, expectedByNow: 0 }),
+      line({ category: 'Groceries', budget: 600, spent: 500, expectedByNow: 300 }),
+    ])
+    const r = reading({ budget: tight, bills: [mortgage(), mortgage({ merchant: 'Rates', amount: 300 })] })
+    const headline = headlineFor(r)
+
+    assert.equal(headline.label, 'Short of the bills')
+    assert.equal(headline.value, 200)
+    assert.equal(headline.tone, 'alert')
+    assert.match(headline.verdict, /\$2,300 in bills still due/)
+    assert.equal(tapeFor(r, run([100])).allowancePerDay, null)
+    assert.ok(dayNotesFor(tapeFor(r, run([100])), true).some((n) => /takes all of the \$2,100 left/.test(n)))
+  })
+
+  test('the day the bill is due is drawn ahead of time, at what it costs', () => {
+    const tape = tapeFor(
+      reading({ budget, bills: [mortgage()] }),
+      run(Array.from({ length: 31 }, () => 80), 15),
+    )
+    const due = tape.days.find((day) => day.date === '2026-08-28')!
+
+    assert.equal(due.isFuture, true)
+    assert.equal(due.bills.length, 1)
+    assert.equal(due.billShare, 1)
+    assert.equal(due.isClipped, true, 'a $2,000 day runs off a scale of $80 days')
+    assert.equal(tape.clipped, 0, 'the sentence about days cut off is about days that happened')
+    assert.ok(dayNotesFor(tape, true).some((n) => /After the \$2,000 in bills still due, the budget leaves \$100 a day/.test(n)))
+  })
+
+  test('a closed period has no bills still to come', () => {
+    const allowance = allowanceFor(reading({ partial: false, budget, bills: [mortgage()] }))
+    assert.equal(allowance.billsDue, 0)
+    assert.equal(allowance.perDay, null)
   })
 })
 
