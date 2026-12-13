@@ -10,8 +10,10 @@ import { Icon } from '../../components/icons.tsx'
 import { PageHeader, SectionHead } from '../../components/page-header.tsx'
 import { PeriodSwitch } from '../../components/period-switch.tsx'
 import { RecentActivity } from '../../components/recent-activity.tsx'
+import { UpcomingBills } from '../../components/upcoming-bills.tsx'
 import {
   getBiggestPurchase,
+  getBillSeries,
   getBudget,
   getCategoryTotals,
   getFlowPace,
@@ -22,6 +24,7 @@ import {
   getTrend,
 } from '../../lib/queries.ts'
 import {
+  allowanceFor,
   flowsFor,
   headlineFor,
   insightsFor,
@@ -30,6 +33,7 @@ import {
 } from '../../lib/dashboard.ts'
 import { monthYear, moneyWhole, periodLabel, periodTick, plural } from '../../lib/format.ts'
 import { usedShare } from '../../lib/budget.ts'
+import { upcomingBills } from '../../lib/upcoming.ts'
 
 export const dynamic = 'force-dynamic'
 
@@ -77,7 +81,7 @@ export default async function OverviewPage({
   const waitingOnData = !requested && current !== undefined && !current.hasData && !active.isCurrent
   const partial = active.isCurrent && active.elapsedDays < active.totalDays
 
-  const [sieve, trend, categories, health, pace, budget, biggest, recent] = await Promise.all([
+  const [sieve, trend, categories, health, pace, budget, biggest, recent, billSeries] = await Promise.all([
     getSieve(selected),
     getTrend(WINDOW),
     getCategoryTotals(selected),
@@ -89,6 +93,7 @@ export default async function OverviewPage({
     // first days the newest thing that happened is still filed under the
     // period before, and a feed that hides it says nothing happened.
     getTransactions({ periodStart: active.isCurrent ? null : selected, limit: FEED_LENGTH }),
+    partial ? getBillSeries() : Promise.resolve([]),
   ])
 
   // Only closed periods, and never the selected one. A period still running
@@ -97,6 +102,23 @@ export default async function OverviewPage({
   const others = trend.filter((point) => point.periodStart !== selected && closed.has(point.periodStart))
   const wholePeriodAverage =
     others.length > 0 ? others.reduce((sum, p) => sum + p.living, 0) / others.length : 0
+
+  // The ledger's own today, which the feed needs to say "yesterday" with and
+  // the bills are projected from.
+  const today = active.isCurrent
+    ? new Date(new Date(`${selected}T00:00:00Z`).getTime() + (active.elapsedDays - 1) * 86_400_000)
+        .toISOString()
+        .slice(0, 10)
+    : null
+
+  const bills =
+    partial && today
+      ? upcomingBills(billSeries, {
+          today,
+          periodEnd: active.end,
+          budgeted: new Set(budget.budgeted.map((line) => line.categoryId)),
+        })
+      : []
 
   const reading: Reading = {
     periodStart: selected,
@@ -108,22 +130,18 @@ export default async function OverviewPage({
     pace,
     wholePeriodAverage,
     biggest,
+    bills,
   }
 
   const headline = headlineFor(reading)
   const flows = flowsFor(reading)
   const insights = insightsFor(reading)
   const pressure = pressureFor(budget, partial, 4)
+  const allowance = allowanceFor(reading)
 
   const daysLeft = Math.max(active.totalDays - active.elapsedDays, 0)
   const nothingRecorded = sieve.totalOut === 0 && sieve.income === 0
 
-  // The ledger's own today, which the feed needs to say "yesterday" with.
-  const today = active.isCurrent
-    ? new Date(new Date(`${selected}T00:00:00Z`).getTime() + (active.elapsedDays - 1) * 86_400_000)
-        .toISOString()
-        .slice(0, 10)
-    : null
 
   // Only categories with a limit in force for this period. The rest keep
   // their average tick, so an unbudgeted category is still measured.
@@ -311,6 +329,17 @@ export default async function OverviewPage({
                   </div>
                   {pressure.length > 0 && (
                     <BudgetPressure rows={pressure} periodStart={selected} partial={partial} />
+                  )}
+                  {bills.length > 0 && (
+                    <div className="bills-section">
+                      <h3>Bills still due</h3>
+                      <UpcomingBills
+                        bills={bills}
+                        perDay={allowance.perDay}
+                        daysLeft={allowance.daysLeft}
+                        limit={5}
+                      />
+                    </div>
                   )}
                 </>
               ) : (

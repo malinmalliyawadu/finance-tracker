@@ -12,6 +12,7 @@
 
 import type { BiggestPurchase, Budget, BudgetLine, Day, FlowPace, Sieve } from './queries.ts'
 import { project, usedShare } from './budget.ts'
+import { billTotals, type UpcomingBill } from './upcoming.ts'
 // Whole dollars throughout: this is prose, and cents in a sentence read as
 // precision that the claim around them does not have.
 import { moneyWhole, plural, shortDate } from './format.ts'
@@ -29,6 +30,54 @@ export type Reading = {
   /** Whole-period living costs, averaged over the other closed periods. */
   wholePeriodAverage: number
   biggest: BiggestPurchase | null
+  /**
+   * Recurring charges expected between today and the end of the period. Empty
+   * for a closed period, and for one with nothing on a rhythm.
+   */
+  bills?: UpcomingBill[]
+}
+
+// ---------------------------------------------------------------------------
+// What is actually free to spend
+// ---------------------------------------------------------------------------
+
+export type Allowance = {
+  /** The budget less what has been spent against it. Negative once over. */
+  remaining: number
+  /** Bills still to come out of budgeted categories this period. */
+  billsDue: number
+  /** Bills still to come from categories with no limit, so not from the budget. */
+  billsOutside: number
+  /** What is left once the bills already spoken for have been set aside. */
+  free: number
+  /** `free` spread across the days left, or null when there is nothing to spread. */
+  perDay: number | null
+  daysLeft: number
+}
+
+/**
+ * What the budget leaves for the rest of the period, once the bills still to
+ * come have been taken out of it.
+ *
+ * Without the bills, "what's left over the days left" spreads a mortgage
+ * payment due on the 28th evenly across every day before it, and the daily
+ * figure quietly invites spending the same money twice.
+ */
+export function allowanceFor(reading: Reading): Allowance {
+  const { budget, partial, elapsedDays, totalDays } = reading
+  const daysLeft = Math.max(totalDays - elapsedDays, 0)
+  const remaining = budget.total - budget.spent
+  const totals = billTotals(partial ? (reading.bills ?? []) : [])
+  const free = remaining - totals.inBudget
+
+  return {
+    remaining,
+    billsDue: totals.inBudget,
+    billsOutside: totals.outside,
+    free,
+    perDay: budget.exists && partial && daysLeft > 0 && free > 0 ? free / daysLeft : null,
+    daysLeft,
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -156,10 +205,23 @@ export function headlineFor(reading: Reading): Headline {
     }
   }
 
+  const allowance = allowanceFor(reading)
+  const { billsDue, free } = allowance
+  // Inside the budget today, but not once the bills already on their way have
+  // come out of it.
+  const short = !over && free < 0
+
   const verdict = ((): { text: string; tone: Headline['verdictTone'] } => {
     if (over) {
       return {
         text: `Already ${moneyWhole(-remaining)} past the budget with ${plural(daysLeft, 'day')} still to go.`,
+        tone: 'alert',
+      }
+    }
+
+    if (short) {
+      return {
+        text: `The ${moneyWhole(billsDue)} in bills still due this period is ${moneyWhole(-free)} more than the budget has left.`,
         tone: 'alert',
       }
     }
@@ -175,7 +237,7 @@ export function headlineFor(reading: Reading): Headline {
 
     if (gap > 0) {
       return {
-        text: `On this pace the period ends ${moneyWhole(gap)} over. Holding to ${moneyWhole(remaining / Math.max(daysLeft, 1))} a day for the last ${plural(daysLeft, 'day')} keeps it inside.`,
+        text: `On this pace the period ends ${moneyWhole(gap)} over. Holding to ${moneyWhole(free / Math.max(daysLeft, 1))} a day${billsDue > 0 ? ' after the bills still due' : ''} for the last ${plural(daysLeft, 'day')} keeps it inside.`,
         tone: 'warn',
       }
     }
@@ -186,11 +248,17 @@ export function headlineFor(reading: Reading): Headline {
     }
   })()
 
+  const used = `${moneyWhole(budget.spent)} used of a ${moneyWhole(budget.total)} budget`
+
+  // The figure is what can still be spent, so bills already on their way are
+  // taken out of it: the question is never "how much is unspent" but "how much
+  // of it is mine to spend". The sub-line says so, so the figure still adds up
+  // against the budget beside it.
   return {
-    label: over ? 'Over the budget' : 'Left to spend',
-    value: Math.abs(remaining),
-    tone: over ? 'alert' : 'living',
-    sub: `${moneyWhole(budget.spent)} used of a ${moneyWhole(budget.total)} budget`,
+    label: over ? 'Over the budget' : short ? 'Short of the bills' : 'Left to spend',
+    value: over ? -remaining : Math.abs(free),
+    tone: over || short ? 'alert' : 'living',
+    sub: !over && billsDue > 0 ? `after ${moneyWhole(billsDue)} in bills still due · ${used}` : used,
     verdict: verdict.text,
     verdictTone: verdict.tone,
     href: `/budget?period=${reading.periodStart}`,
@@ -389,6 +457,10 @@ export function pressureFor(budget: Budget, partial: boolean, limit = 5): Pressu
 // ---------------------------------------------------------------------------
 
 export type TapeDay = Day & {
+  /** Recurring charges expected on this day. Only ever on today or later. */
+  bills: UpcomingBill[]
+  /** How tall the bills are drawn on a day still to come, as a share of the scale. */
+  billShare: number
   /** How tall the column is drawn, as a share of the scale. Never above 1. */
   share: number
   /** The day cost more than the scale holds, so its column is drawn cut off. */
@@ -439,8 +511,15 @@ export type DayTape = {
   typical: number
   /** What a day has cost on average so far. */
   perDay: number
-  /** What is left to spend per remaining day, or null without a budget to divide. */
+  /**
+   * What is left to spend per remaining day once the bills still due are set
+   * aside, or null without a budget to divide or anything left to divide.
+   */
   allowancePerDay: number | null
+  /** Bills still due this period that come out of the budget. */
+  billsDue: number
+  /** The budget's remainder before those bills, or null without a budget. */
+  remaining: number | null
   daysLeft: number
   noSpend: NoSpend
 }
@@ -487,9 +566,8 @@ export function tapeFor(
   days: Day[],
   noSpendUsual: number | null = null,
 ): DayTape {
-  const { budget, elapsedDays, totalDays, sieve } = reading
-  const daysLeft = Math.max(totalDays - elapsedDays, 0)
-  const remaining = budget.total - budget.spent
+  const { budget, elapsedDays, sieve } = reading
+  const allowance = allowanceFor(reading)
   const perDay = elapsedDays > 0 ? sieve.living / elapsedDays : 0
 
   const happened = days.filter((day) => !day.isFuture)
@@ -527,23 +605,41 @@ export function tapeFor(
   // reader the opposite of the truth.
   const clipFrom = ceiling * 1.1
 
-  const tapeDays: TapeDay[] = days.map((day) => ({
-    ...day,
-    share: day.isFuture || ceiling <= 0 ? 0 : Math.min(day.spent / ceiling, 1),
-    isClipped: !day.isFuture && day.spent > clipFrom,
-    isNoSpend: !day.isFuture && day.spent === 0,
-  }))
+  const billsOn = new Map<string, UpcomingBill[]>()
+  for (const bill of reading.partial ? (reading.bills ?? []) : []) {
+    billsOn.set(bill.date, [...(billsOn.get(bill.date) ?? []), bill])
+  }
+
+  const tapeDays: TapeDay[] = days.map((day) => {
+    const bills = billsOn.get(day.date) ?? []
+    const due = bills.reduce((sum, bill) => sum + bill.amount, 0)
+
+    return {
+      ...day,
+      share: day.isFuture || ceiling <= 0 ? 0 : Math.min(day.spent / ceiling, 1),
+      // A bill still to come is clipped like any other day past the scale, so
+      // a mortgage payment reads as the cliff it is without flattening the rest.
+      isClipped: day.isFuture ? due > clipFrom : day.spent > clipFrom,
+      isNoSpend: !day.isFuture && day.spent === 0,
+      bills,
+      billShare: day.isFuture && ceiling > 0 ? Math.min(due / ceiling, 1) : 0,
+    }
+  })
 
   return {
     days: tapeDays,
     ceiling,
     peak: peakDay?.spent ?? 0,
     peakDate: peakDay && peakDay.spent > 0 ? peakDay.date : null,
-    clipped: tapeDays.filter((day) => day.isClipped).length,
+    // Days that happened. A bill still to come is drawn the same way, but the
+    // sentence this feeds is about what the period has already cost.
+    clipped: tapeDays.filter((day) => day.isClipped && !day.isFuture).length,
     typical: quantile(ascending, 0.5),
     perDay,
-    allowancePerDay: budget.exists && daysLeft > 0 && remaining > 0 ? remaining / daysLeft : null,
-    daysLeft,
+    allowancePerDay: allowance.perDay,
+    billsDue: allowance.billsDue,
+    remaining: budget.exists ? allowance.remaining : null,
+    daysLeft: allowance.daysLeft,
     noSpend: {
       count: happened.filter((day) => day.spent === 0).length,
       bestRun,
@@ -590,7 +686,13 @@ export function dayNotesFor(tape: DayTape, partial: boolean): string[] {
 
   if (tape.allowancePerDay !== null) {
     notes.push(
-      `The budget leaves ${moneyWhole(tape.allowancePerDay)} a day for the ${plural(tape.daysLeft, 'day')} still to come.`,
+      tape.billsDue > 0
+        ? `After the ${moneyWhole(tape.billsDue)} in bills still due, the budget leaves ${moneyWhole(tape.allowancePerDay)} a day for the ${plural(tape.daysLeft, 'day')} still to come.`
+        : `The budget leaves ${moneyWhole(tape.allowancePerDay)} a day for the ${plural(tape.daysLeft, 'day')} still to come.`,
+    )
+  } else if (partial && tape.billsDue > 0 && tape.remaining !== null && tape.remaining > 0) {
+    notes.push(
+      `The ${moneyWhole(tape.billsDue)} in bills still due takes all of the ${moneyWhole(tape.remaining)} left in the budget.`,
     )
   }
 
